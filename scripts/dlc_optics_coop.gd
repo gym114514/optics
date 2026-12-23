@@ -80,6 +80,8 @@ func get_local_lan_ip() -> String:
 
 
 func host_game(port: int = DEFAULT_PORT) -> String:
+	if OS.has_feature("web"):
+		return "Web 试玩版暂不支持局域网 UDP 联机（浏览器限制），可直接单人体验下方 17 间 SECTOR Ω 关卡，或下载桌面版联机！"
 	disconnect_coop()
 	peer = ENetMultiplayerPeer.new()
 	# Explicit IPv4 wildcard bind avoids Windows IPv6 dual-stack ERR_CANT_CREATE (code 20)!
@@ -105,6 +107,8 @@ func host_game(port: int = DEFAULT_PORT) -> String:
 
 
 func join_game(ip: String = "127.0.0.1", port: int = DEFAULT_PORT) -> String:
+	if OS.has_feature("web"):
+		return "Web 试玩版暂不支持局域网 UDP 联机（浏览器限制），可直接单人体验下方 17 间 SECTOR Ω 关卡，或下载桌面版联机！"
 	disconnect_coop()
 	var clean_ip := ip.strip_edges()
 	var target_port := port

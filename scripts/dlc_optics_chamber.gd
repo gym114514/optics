@@ -4008,6 +4008,8 @@ func _on_title_continue() -> void:
 
 
 func _load_settings() -> void:
+	if OS.has_feature("web") and not FileAccess.file_exists(SETTINGS_PATH):
+		settings["hub_mirror_quality"] = "medium"
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f != null:
@@ -6264,12 +6266,13 @@ func _apply_custom_solution_dict(sol: Dictionary) -> void:
 
 
 func get_custom_levels_dir() -> String:
-	# Prefer project-local res://custom_levels/ so other AIs & developers can drop/read JSON levels directly!
-	var res_abs := ProjectSettings.globalize_path("res://custom_levels")
-	if not res_abs.is_empty():
-		var err := DirAccess.make_dir_recursive_absolute(res_abs)
-		if err == OK:
-			return res_abs
+	# On Web exports, res:// is read-only inside .pck; always write to user:// (IndexedDB).
+	if not OS.has_feature("web"):
+		var res_abs := ProjectSettings.globalize_path("res://custom_levels")
+		if not res_abs.is_empty():
+			var err := DirAccess.make_dir_recursive_absolute(res_abs)
+			if err == OK:
+				return res_abs
 	var user_abs := ProjectSettings.globalize_path("user://custom_levels")
 	DirAccess.make_dir_recursive_absolute(user_abs)
 	return user_abs
