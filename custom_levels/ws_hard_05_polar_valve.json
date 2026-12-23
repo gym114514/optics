@@ -1,0 +1,250 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_hard_05_polar_valve",
+	"title": "单向偏振阀 · 双源合流",
+	"principle_note": "起点是一台锁死的 PBS 偏振阀：竖振（V）直穿进高能靶，横振（H）被反射进暗纹靶。两束非偏振白光一起送进来时，高能靶正好凑够 1.0 —— 但它们各自的一半 H 会被反射出去，把暗纹靶点着。唯一的出路是先用两片偏振片把两束光都调成 V，再在 PBS 面前并成两条平行光。",
+	"solution_text": "两束白光各过一片偏振片、偏振轴都调到 0°，然后各自用两面镜子折到 PBS 前的水平车道（z=-0.2 与 z=+0.2），平行穿过 PBS 直穿口，在 1.0 强度合流点亮高能靶；因为没有 H 分量，暗纹靶保持全黑。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 20.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e_s1",
+			"k": "emitter",
+			"x": -9.6,
+			"z": -2.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "e_s2",
+			"k": "emitter",
+			"x": -9.6,
+			"z": 2.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "pbs_valve",
+			"k": "pbs",
+			"x": 0.0,
+			"z": 0.0,
+			"a": 225.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_pk_n",
+			"k": "wall",
+			"x": 0.0,
+			"z": -0.8,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.9,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_pk_s",
+			"k": "wall",
+			"x": 0.0,
+			"z": 0.8,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.9,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_pk_w1",
+			"k": "wall",
+			"x": -0.8,
+			"z": -0.525,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.55,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_pk_w2",
+			"k": "wall",
+			"x": -0.8,
+			"z": 0.525,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.55,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_pk_e1",
+			"k": "wall",
+			"x": 0.8,
+			"z": -0.525,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.55,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_pk_e2",
+			"k": "wall",
+			"x": 0.8,
+			"z": 0.525,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.55,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_cor_n",
+			"k": "wall",
+			"x": 5.35,
+			"z": -0.4,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 9.1,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_cor_s",
+			"k": "wall",
+			"x": 5.35,
+			"z": 0.4,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 9.1,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_high",
+			"k": "receiver",
+			"x": 9.78,
+			"z": 0.0,
+			"a": -90.0,
+			"m": "any",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "d_hdump",
+			"k": "receiver",
+			"x": 0.0,
+			"z": -0.45,
+			"a": 0.0,
+			"m": "dark",
+			"lock_mode": "locked",
+			"wm": true
+		},
+		{
+			"id": "pol1",
+			"k": "polarizer",
+			"x": -6.0,
+			"z": 4.8,
+			"a": 90.0,
+			"lock_mode": "free",
+			"axis": 45.0
+		},
+		{
+			"id": "pol2",
+			"k": "polarizer",
+			"x": -4.5,
+			"z": 4.8,
+			"a": 90.0,
+			"lock_mode": "free",
+			"axis": 45.0
+		},
+		{
+			"id": "m1",
+			"k": "mirror",
+			"x": -3.0,
+			"z": 4.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m2",
+			"k": "mirror",
+			"x": -1.5,
+			"z": 4.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m3",
+			"k": "mirror",
+			"x": 0.0,
+			"z": 4.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m4",
+			"k": "mirror",
+			"x": 1.5,
+			"z": 4.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 3.0,
+			"z": 4.8,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 4.5,
+			"z": 4.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"pol1": {
+			"x": -6.0,
+			"z": -2.0,
+			"a": 90.0,
+			"axis": 0.0
+		},
+		"pol2": {
+			"x": -6.0,
+			"z": 2.0,
+			"a": 90.0,
+			"axis": 0.0
+		},
+		"m1": {
+			"x": -3.0,
+			"z": -2.0,
+			"a": 315.0
+		},
+		"m2": {
+			"x": -3.0,
+			"z": -0.16,
+			"a": 135.0
+		},
+		"m3": {
+			"x": -3.0,
+			"z": 2.0,
+			"a": 225.0
+		},
+		"m4": {
+			"x": -3.0,
+			"z": 0.16,
+			"a": 45.0
+		}
+	}
+}

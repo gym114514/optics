@@ -1,0 +1,209 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_free_03_color_sorter",
+	"title": "黑箱分色机 · 三色配线",
+	"principle_note": "北侧的黑箱里已经用两块二向色镜把白光拆成红/绿/蓝三束，从三个狭缝垂直落下。手头只有平面镜 —— 每种颜色只允许一条无损光路，所以任何分光都是白费。",
+	"solution_text": "红：南行到 z=-2 后向西折，送进西墙红靶；绿：南行到 z=-2 后向东折，送进东墙绿靶；蓝：出东缝后直接南折，送进南墙蓝靶。三面镜子各管一色。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 18.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -7.0,
+	"items": [
+		{
+			"id": "e_box",
+			"k": "emitter",
+			"x": -5.2,
+			"z": -6.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_red",
+			"k": "dichroic",
+			"x": -4.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "red"
+		},
+		{
+			"id": "d_grn",
+			"k": "dichroic",
+			"x": 0.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "green"
+		},
+		{
+			"id": "w_box_s1",
+			"k": "wall",
+			"x": -5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s2",
+			"k": "wall",
+			"x": -2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s3",
+			"k": "wall",
+			"x": 2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s4",
+			"k": "wall",
+			"x": 5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_w",
+			"k": "wall",
+			"x": -6.0,
+			"z": -5.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_e1",
+			"k": "wall",
+			"x": 6.0,
+			"z": -6.675,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_e2",
+			"k": "wall",
+			"x": 6.0,
+			"z": -5.075,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 1.15,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_red",
+			"k": "receiver",
+			"x": -8.78,
+			"z": -2.0,
+			"a": 90.0,
+			"m": "red",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_grn",
+			"k": "receiver",
+			"x": 8.78,
+			"z": -2.0,
+			"a": -90.0,
+			"m": "green",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_blu",
+			"k": "receiver",
+			"x": 7.5,
+			"z": 6.78,
+			"a": 180.0,
+			"m": "blue",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "m_r",
+			"k": "mirror",
+			"x": -5.5,
+			"z": 3.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_g",
+			"k": "mirror",
+			"x": -3.0,
+			"z": 3.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_b",
+			"k": "mirror",
+			"x": -0.5,
+			"z": 3.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 2.0,
+			"z": 3.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 4.0,
+			"z": 3.0,
+			"a": 225.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"m_r": {
+			"x": -4.0,
+			"z": -2.0,
+			"a": 225.0
+		},
+		"m_g": {
+			"x": 0.0,
+			"z": -2.0,
+			"a": 135.0
+		},
+		"m_b": {
+			"x": 7.5,
+			"z": -6.0,
+			"a": 315.0
+		}
+	}
+}

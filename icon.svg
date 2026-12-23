@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#17332f"/>
+      <stop offset="100%" stop-color="#091312"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9beeff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#58b8d8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e6b979" stop-opacity="0.38"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#bg)" stroke="#e6b979" stroke-width="5"/>
+  <!-- Incoming white laser beam -->
+  <line x1="24" y1="146" x2="104" y2="122" stroke="#dff8ff" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+  <line x1="24" y1="146" x2="104" y2="122" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Internal beam -->
+  <line x1="104" y1="122" x2="154" y2="122" stroke="#ffffff" stroke-width="4" stroke-opacity="0.85"/>
+  <!-- Dispersed RGB beams -->
+  <line x1="154" y1="122" x2="232" y2="96" stroke="#ff3c38" stroke-width="6.5" stroke-linecap="round" filter="url(#glow)"/>
+  <line x1="154" y1="122" x2="232" y2="132" stroke="#3dff6e" stroke-width="6.5" stroke-linecap="round" filter="url(#glow)"/>
+  <line x1="154" y1="122" x2="232" y2="168" stroke="#3b9aff" stroke-width="6.5" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- Glass prism triangle -->
+  <polygon points="128,48 68,186 188,186" fill="url(#prism)" stroke="#e6b979" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Inner specular highlight -->
+  <line x1="128" y1="62" x2="84" y2="174" stroke="#bff6ff" stroke-width="2.5" stroke-opacity="0.65" stroke-linecap="round"/>
+</svg>

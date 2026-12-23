@@ -1,0 +1,193 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_hard_03_double_weave",
+	"title": "暗纹错车 · 单缝双色",
+	"principle_note": "整面中央墙只有一道 1m 宽的缝，红绿两束却都要过：它们必须在缝里错开 0.6m 平行穿过。穿缝前后各有暗纹靶把守 —— 谁想「顺着原车道先走一段再拐」就会点亮暗纹靶。两道颜色各自绕路、错车、再分头去北墙两端，是这一关的核心动线。",
+	"solution_text": "红：(-4,-4.5) 镜子转北 → (-4,-0.3) 转东，从缝的下缘穿过 → (2,-0.3) 转北送进红靶。绿：(-4,4.5) 转北 → (-4,0.3) 转东，从缝的上缘穿过 → (6,0.3) 转北送进绿靶。白送的光线会先撞上 (-2,±4.5) 的两只暗纹靶，所以必须提前拐弯。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 20.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e_red",
+			"k": "emitter",
+			"x": -9.6,
+			"z": -4.5,
+			"a": 90.0,
+			"c": "red",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "e_grn",
+			"k": "emitter",
+			"x": -9.6,
+			"z": 4.5,
+			"a": 90.0,
+			"c": "green",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_cn",
+			"k": "wall",
+			"x": 0.0,
+			"z": -3.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 6.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_cs",
+			"k": "wall",
+			"x": 0.0,
+			"z": 3.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 6.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "d_center",
+			"k": "receiver",
+			"x": 0.0,
+			"z": -6.78,
+			"a": 0.0,
+			"m": "dark",
+			"lock_mode": "locked",
+			"wm": true
+		},
+		{
+			"id": "d_redline",
+			"k": "receiver",
+			"x": -2.0,
+			"z": -4.5,
+			"a": -90.0,
+			"m": "dark",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_grnline",
+			"k": "receiver",
+			"x": -2.0,
+			"z": 4.5,
+			"a": -90.0,
+			"m": "dark",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "r_red",
+			"k": "receiver",
+			"x": 2.0,
+			"z": -6.78,
+			"a": 0.0,
+			"m": "red",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_grn",
+			"k": "receiver",
+			"x": 6.0,
+			"z": -6.78,
+			"a": 0.0,
+			"m": "green",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "m1",
+			"k": "mirror",
+			"x": -6.0,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m2",
+			"k": "mirror",
+			"x": -4.5,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m3",
+			"k": "mirror",
+			"x": -3.0,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m4",
+			"k": "mirror",
+			"x": -1.5,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m5",
+			"k": "mirror",
+			"x": 0.0,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m6",
+			"k": "mirror",
+			"x": 1.5,
+			"z": 5.8,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 3.0,
+			"z": 5.8,
+			"a": 225.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"m1": {
+			"x": -4.0,
+			"z": -4.5,
+			"a": 315.0
+		},
+		"m2": {
+			"x": -4.0,
+			"z": -0.3,
+			"a": 135.0
+		},
+		"m3": {
+			"x": 2.0,
+			"z": -0.3,
+			"a": 225.0
+		},
+		"m4": {
+			"x": -4.0,
+			"z": 4.5,
+			"a": 225.0
+		},
+		"m5": {
+			"x": -4.0,
+			"z": 0.3,
+			"a": 45.0
+		},
+		"m6": {
+			"x": 6.0,
+			"z": 0.3,
+			"a": 225.0
+		}
+	}
+}

@@ -1,0 +1,271 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_hard_04_color_ring",
+	"title": "三色环 · 加色配平圣殿",
+	"principle_note": "黄 = 红+绿，青 = 绿+蓝，品红 = 红+蓝。三只接收屏每只都要求两色同时在屏上成像、总强度 ≥0.9；而每个颜色都刚好被两只屏需要 —— 也就是说每种颜色只能被切一刀（3 台分光镜），六束半功率光必须精确落位。多切一刀，某只屏就只剩 0.5，点不亮。",
+	"solution_text": "红在 (-4,-3.8) 分光：东折那半直接进黄屏，南行那半再经 (-4,2) 斜着打进品红屏。绿在 (0,-2.6) 分光：东折那半经 (5,-2.6) 斜送黄屏，南行那半在 (0,0) 东折进青屏。蓝在 (4,-1.8) 分光：东折那半经 (7,-1.8) 斜送青屏，南行那半在 (4,3.8) 东折进品红屏。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 20.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e_box",
+			"k": "emitter",
+			"x": -5.2,
+			"z": -6.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_red",
+			"k": "dichroic",
+			"x": -4.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "red"
+		},
+		{
+			"id": "d_grn",
+			"k": "dichroic",
+			"x": 0.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "green"
+		},
+		{
+			"id": "m_box",
+			"k": "mirror",
+			"x": 4.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_box_s1",
+			"k": "wall",
+			"x": -5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s2",
+			"k": "wall",
+			"x": -2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s3",
+			"k": "wall",
+			"x": 2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s4",
+			"k": "wall",
+			"x": 5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_w",
+			"k": "wall",
+			"x": -6.0,
+			"z": -5.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_e",
+			"k": "wall",
+			"x": 6.0,
+			"z": -5.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_yellow",
+			"k": "receiver",
+			"x": 9.78,
+			"z": -4.0,
+			"a": -90.0,
+			"m": "yellow",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_cyan",
+			"k": "receiver",
+			"x": 9.78,
+			"z": 0.0,
+			"a": -90.0,
+			"m": "cyan",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_magenta",
+			"k": "receiver",
+			"x": 9.78,
+			"z": 4.0,
+			"a": -90.0,
+			"m": "magenta",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "s_r",
+			"k": "splitter",
+			"x": -7.0,
+			"z": 5.6,
+			"a": 135.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "s_g",
+			"k": "splitter",
+			"x": -5.0,
+			"z": 5.6,
+			"a": 135.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "s_b",
+			"k": "splitter",
+			"x": -3.0,
+			"z": 5.6,
+			"a": 135.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_r1",
+			"k": "mirror",
+			"x": -1.0,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_g1",
+			"k": "mirror",
+			"x": 1.0,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_g2",
+			"k": "mirror",
+			"x": 3.0,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_b1",
+			"k": "mirror",
+			"x": 5.0,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_b2",
+			"k": "mirror",
+			"x": 7.0,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": -8.0,
+			"z": 5.6,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 8.5,
+			"z": 5.6,
+			"a": 45.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"s_r": {
+			"x": -4.0,
+			"z": -3.8,
+			"a": 135.0
+		},
+		"s_g": {
+			"x": 0.0,
+			"z": -2.6,
+			"a": 135.0
+		},
+		"s_b": {
+			"x": 4.0,
+			"z": -1.8,
+			"a": 135.0
+		},
+		"m_r1": {
+			"x": -4.0,
+			"z": 2.0,
+			"a": 130.86
+		},
+		"m_g1": {
+			"x": 5.0,
+			"z": -2.6,
+			"a": 188.75
+		},
+		"m_g2": {
+			"x": 0.0,
+			"z": 0.0,
+			"a": 135.0
+		},
+		"m_b1": {
+			"x": 7.0,
+			"z": -1.8,
+			"a": 342.0
+		},
+		"m_b2": {
+			"x": 4.0,
+			"z": 3.8,
+			"a": 135.0
+		}
+	}
+}

@@ -1,0 +1,66 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/dlc_optics_chamber.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+
+[sub_resource type="Environment" id="Environment_optics_dlc"]
+background_mode = 1
+background_color = Color(0.035, 0.055, 0.062, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.84, 0.88, 1)
+ambient_light_energy = 0.68
+tonemap_mode = 3
+tonemap_exposure = 1.08
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.62
+glow_strength = 0.90
+glow_bloom = 0.20
+glow_blend_mode = 1
+glow_hdr_threshold = 0.88
+fog_enabled = true
+fog_light_color = Color(0.08, 0.13, 0.15, 1)
+fog_density = 0.008
+
+[sub_resource type="CapsuleShape3D" id="Shape_player"]
+resource_local_to_scene = true
+radius = 0.275
+height = 1.8
+
+[node name="OpticsPrototypeMain" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_optics_dlc")
+
+[node name="GlobalFillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 0)
+light_color = Color(0.88, 0.94, 0.96, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_opacity = 0.45
+shadow_blur = 2.2
+directional_shadow_mode = 0
+directional_shadow_max_distance = 32.0
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0.05, 3.8)
+floor_max_angle = 0.89
+floor_snap_length = 0.24
+script = ExtResource("2_player")
+
+[node name="BodyShape" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 1.65, 0)
+rotation = Vector3(-0.05, 0, 0)
+current = true
+fov = 74.0
+near = 0.055
+
+[node name="InteractionRay" type="RayCast3D" parent="Player/Camera3D"]
+target_position = Vector3(0, 0, -3.4)
+collision_mask = 3
+collide_with_areas = true

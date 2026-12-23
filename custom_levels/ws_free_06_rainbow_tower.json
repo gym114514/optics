@@ -1,0 +1,208 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_free_06_rainbow_tower",
+	"title": "彩虹合流塔 · 加色配平",
+	"principle_note": "黄光 = 红+绿，青光 = 绿+蓝：两只接收屏都要求两束光同时在屏上成像。绿光被两边同时需要，所以只能牺牲它的一半强度；红与蓝必须满功率直送。",
+	"solution_text": "红光直接东折进黄靶（z≈-2.55）；绿光在半路分光，一半东折进黄靶（z≈-2.19），另一半继续直落到 z≈+2.20 再东折进青靶；蓝光落到 z≈+2.56 东折进青靶。黄靶与青靶各自收到 1.5 的合成功，恰好越过 1.4 的门槛。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 18.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -7.0,
+	"items": [
+		{
+			"id": "e_box",
+			"k": "emitter",
+			"x": -5.2,
+			"z": -6.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_red",
+			"k": "dichroic",
+			"x": -4.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "red"
+		},
+		{
+			"id": "d_grn",
+			"k": "dichroic",
+			"x": 0.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked",
+			"coat": "green"
+		},
+		{
+			"id": "m_box",
+			"k": "mirror",
+			"x": 4.0,
+			"z": -6.0,
+			"a": 315.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_box_s1",
+			"k": "wall",
+			"x": -5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s2",
+			"k": "wall",
+			"x": -2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s3",
+			"k": "wall",
+			"x": 2.0,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.3,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_s4",
+			"k": "wall",
+			"x": 5.175,
+			"z": -4.5,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 1.65,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_w",
+			"k": "wall",
+			"x": -6.0,
+			"z": -5.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_box_e",
+			"k": "wall",
+			"x": 6.0,
+			"z": -5.75,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_yellow",
+			"k": "receiver",
+			"x": 8.78,
+			"z": -2.37,
+			"a": -90.0,
+			"m": "yellow",
+			"lock_mode": "locked",
+			"min_i": 1.4,
+			"wm": true
+		},
+		{
+			"id": "r_cyan",
+			"k": "receiver",
+			"x": 8.78,
+			"z": 2.38,
+			"a": -90.0,
+			"m": "cyan",
+			"lock_mode": "locked",
+			"min_i": 1.4,
+			"wm": true
+		},
+		{
+			"id": "split_g",
+			"k": "splitter",
+			"x": -6.5,
+			"z": 1.0,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_r",
+			"k": "mirror",
+			"x": -3.0,
+			"z": 1.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_g",
+			"k": "mirror",
+			"x": -1.5,
+			"z": 1.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_b",
+			"k": "mirror",
+			"x": 2.5,
+			"z": 1.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 5.5,
+			"z": 1.0,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 7.0,
+			"z": 1.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"m_r": {
+			"x": -4.0,
+			"z": -2.55,
+			"a": 135.0
+		},
+		"split_g": {
+			"x": 0.0,
+			"z": -2.19,
+			"a": 135.0
+		},
+		"m_g": {
+			"x": 0.0,
+			"z": 2.2,
+			"a": 135.0
+		},
+		"m_b": {
+			"x": 4.0,
+			"z": 2.56,
+			"a": 135.0
+		}
+	}
+}

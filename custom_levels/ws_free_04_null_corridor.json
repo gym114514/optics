@@ -1,0 +1,152 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_free_04_null_corridor",
+	"title": "暗纹回廊 · 双向错车",
+	"principle_note": "暗纹接收器只在「零光照」时才开心：它两侧各装一只，一只只盯向北去的光，一只只盯向南去的光。中央挡墙只有一道 4 米宽的缝，两条光必须贴着缝的两侧错车而过。",
+	"solution_text": "红光在 z=-3 折向南，走缝的西侧 x=-1.2 下车道到南墙红靶；绿光先北折、在缝的东侧x=+1.2 穿过暗纹夹层，再在 z=-3 折向东送进东墙绿靶。分光镜会掉一半强度，别用。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 18.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e_red",
+			"k": "emitter",
+			"x": -8.6,
+			"z": -3.0,
+			"a": 90.0,
+			"c": "red",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "e_grn",
+			"k": "emitter",
+			"x": -8.6,
+			"z": 3.0,
+			"a": 90.0,
+			"c": "green",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_l",
+			"k": "wall",
+			"x": -5.5,
+			"z": 0.0,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 7.0,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_r",
+			"k": "wall",
+			"x": 5.5,
+			"z": 0.0,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 7.0,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "d_n",
+			"k": "receiver",
+			"x": 0.0,
+			"z": -1.2,
+			"a": 0.0,
+			"m": "dark",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_s",
+			"k": "receiver",
+			"x": 0.0,
+			"z": 1.5,
+			"a": 180.0,
+			"m": "dark",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "r_red",
+			"k": "receiver",
+			"x": -1.2,
+			"z": 6.78,
+			"a": 180.0,
+			"m": "red",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "r_grn",
+			"k": "receiver",
+			"x": 8.78,
+			"z": -3.0,
+			"a": -90.0,
+			"m": "green",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "m1",
+			"k": "mirror",
+			"x": -6.5,
+			"z": 5.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m2",
+			"k": "mirror",
+			"x": -3.5,
+			"z": 5.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m3",
+			"k": "mirror",
+			"x": -0.5,
+			"z": 5.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 2.5,
+			"z": 5.0,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 5.5,
+			"z": 5.0,
+			"a": 225.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"m1": {
+			"x": -1.2,
+			"z": -3.0,
+			"a": 315.0
+		},
+		"m2": {
+			"x": 1.2,
+			"z": 3.0,
+			"a": 225.0
+		},
+		"m3": {
+			"x": 1.2,
+			"z": -3.0,
+			"a": 45.0
+		}
+	}
+}

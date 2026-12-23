@@ -1,0 +1,182 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_hard_02_fan_calibration",
+	"title": "三色漏斗 · 标定加色",
+	"principle_note": "三棱镜把白光拆成偏折角 0°/15°/30° 的三束纯色光。这道墙上只有三条 0.6m 的窄缝，棱镜的偏角、朝向、位置必须刚好让三束同时穿过去。穿过去之后：黄靶 = 红+绿，两束光必须从不同方向同时落在同一块屏上；蓝光则要拐进东墙的蓝口。",
+	"solution_text": "棱镜放到入射光前的 (-5,-2)，[F] 翻成向南偏、偏角调到 -15°：红/绿/蓝分别以 0°/-15°/-30° 出射，正好穿过 x=1 处三道窄缝。穿缝后：红在 (1.75,-2) 用镜子转北送进黄靶；绿在 (3,0.125) 用镜子斜着也送进黄靶（两色在屏上相加成黄）；蓝在 (3.775,3) 用镜子转东送进蓝口。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 20.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e1",
+			"k": "emitter",
+			"x": -9.6,
+			"z": -2.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_b1",
+			"k": "wall",
+			"x": 1.0,
+			"z": -4.65,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 4.7,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_b2",
+			"k": "wall",
+			"x": 1.0,
+			"z": -1.2055,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 0.989,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_b3",
+			"k": "wall",
+			"x": 1.0,
+			"z": 0.494,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 1.21,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_b4",
+			"k": "wall",
+			"x": 1.0,
+			"z": 4.3495,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 5.301,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_yellow",
+			"k": "receiver",
+			"x": 2.0,
+			"z": -3.0,
+			"a": 0.0,
+			"m": "yellow",
+			"lock_mode": "locked",
+			"min_i": 0.9
+		},
+		{
+			"id": "r_blue",
+			"k": "receiver",
+			"x": 9.78,
+			"z": 3.0,
+			"a": -90.0,
+			"m": "blue",
+			"lock_mode": "locked",
+			"min_i": 0.9,
+			"wm": true
+		},
+		{
+			"id": "d_east",
+			"k": "receiver",
+			"x": 9.78,
+			"z": -2.0,
+			"a": -90.0,
+			"m": "dark",
+			"lock_mode": "locked",
+			"wm": true
+		},
+		{
+			"id": "d_south",
+			"k": "receiver",
+			"x": 8.2,
+			"z": 6.78,
+			"a": 180.0,
+			"m": "dark",
+			"lock_mode": "locked",
+			"wm": true
+		},
+		{
+			"id": "prism",
+			"k": "prism",
+			"x": -7.0,
+			"z": 5.2,
+			"a": 0.0,
+			"lock_mode": "free",
+			"flip": 1.0,
+			"offset": 15.0
+		},
+		{
+			"id": "m_red",
+			"k": "mirror",
+			"x": -4.5,
+			"z": 5.2,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_grn",
+			"k": "mirror",
+			"x": -3.0,
+			"z": 5.2,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m_blu",
+			"k": "mirror",
+			"x": -1.5,
+			"z": 5.2,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_m",
+			"k": "mirror",
+			"x": 0.0,
+			"z": 5.2,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 1.5,
+			"z": 5.2,
+			"a": 225.0,
+			"lock_mode": "free"
+		}
+	],
+	"solution": {
+		"prism": {
+			"x": -5.0,
+			"z": -2.0,
+			"flip": -1.0,
+			"offset": -15.0
+		},
+		"m_red": {
+			"x": 1.75,
+			"z": -2.0,
+			"a": 225.0
+		},
+		"m_grn": {
+			"x": 3.0,
+			"z": 0.125,
+			"a": 224.7
+		},
+		"m_blu": {
+			"x": 3.775,
+			"z": 3.002,
+			"a": 165.0
+		}
+	}
+}

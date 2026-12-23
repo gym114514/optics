@@ -1,0 +1,154 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_hard_01_interference_gate",
+	"title": "干涉暗门 · 补齐马赫-曾德尔",
+	"principle_note": "干涉仪一条臂被拆掉了一面镜子，另一条臂里还锁着一块 180° 相移片 —— 于是「亮口」和「暗口」被相位翻反了。只有把缺的镜子补回去（两臂都变成 4+6 m 等长）并且自己再补一块 180° 相移片，才能让东出口相长到 100%、北出口相消到 0%。高能靶的 0.85 门槛是硬指标：任何普通分束都只有 50%。",
+	"solution_text": "把镜子补在 (-4,-4)、转到 45°：北臂变成「北 4m + 东 6m」= 10m，与东臂等长。再把相移片放到任意一条臂上（例如 (0,-4)、面朝东西）、按 F 打开 180°：相位翻回来，东出口相长 1.0 点亮高能靶，北出口相消 0 让暗纹靶继续静默。",
+	"verified": true,
+	"coherent": true,
+	"room_w": 20.0,
+	"room_d": 14.0,
+	"room_h": 3.8,
+	"door_x": -8.0,
+	"items": [
+		{
+			"id": "e1",
+			"k": "emitter",
+			"x": -9.6,
+			"z": 0.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_in_n",
+			"k": "wall",
+			"x": -6.0,
+			"z": -3.625,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 6.75,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_in_s",
+			"k": "wall",
+			"x": -6.0,
+			"z": 3.625,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 6.75,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "bs1",
+			"k": "splitter",
+			"x": -4.0,
+			"z": 0.0,
+			"a": 225.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "m_a",
+			"k": "mirror",
+			"x": 2.0,
+			"z": 0.0,
+			"a": 225.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "phase_fixed",
+			"k": "phase_plate",
+			"x": -1.0,
+			"z": 0.0,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"enabled": true,
+			"shift": 180.0
+		},
+		{
+			"id": "bs2",
+			"k": "splitter",
+			"x": 2.0,
+			"z": -4.0,
+			"a": 225.0,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d_null",
+			"k": "receiver",
+			"x": 2.0,
+			"z": -6.78,
+			"a": 0.0,
+			"m": "dark",
+			"lock_mode": "locked",
+			"wm": true
+		},
+		{
+			"id": "w_out_n",
+			"k": "wall",
+			"x": 6.0,
+			"z": -5.7,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 2.6,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_out_s",
+			"k": "wall",
+			"x": 6.0,
+			"z": 1.7,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 10.6,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "r_high",
+			"k": "receiver",
+			"x": 9.78,
+			"z": -4.0,
+			"a": -90.0,
+			"m": "any",
+			"lock_mode": "locked",
+			"min_i": 0.85,
+			"wm": true
+		},
+		{
+			"id": "m_missing",
+			"k": "mirror",
+			"x": -2.0,
+			"z": 4.2,
+			"a": 45.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "phase_add",
+			"k": "phase_plate",
+			"x": 0.5,
+			"z": 4.2,
+			"a": 90.0,
+			"lock_mode": "free",
+			"enabled": false,
+			"shift": 180.0
+		}
+	],
+	"solution": {
+		"m_missing": {
+			"x": -4.0,
+			"z": -4.0,
+			"a": 45.0
+		},
+		"phase_add": {
+			"x": 0.0,
+			"z": -4.0,
+			"a": 90.0,
+			"enabled": true
+		}
+	}
+}

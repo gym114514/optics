@@ -1,0 +1,176 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "ws_free_01_polar_cross",
+	"title": "偏振十字 · PBS 分拣",
+	"principle_note": "PBS 立方体把非偏振光无损拆成 0° 竖振（直穿）与 90° 横振（反射）两束。两条出口车道都装有固定的偏振闸门：只有偏振与闸门对齐的光能全量通过。",
+	"solution_text": "PBS 放在十字路口（z=0 与北侧狭缝的交点），竖振直穿东侧镜组进入东闸；横振反射向北穿过北闸。注意 50/50 分光镜会在两个闸门口各损失一半。",
+	"verified": true,
+	"coherent": false,
+	"room_w": 16.0,
+	"room_d": 12.0,
+	"room_h": 3.8,
+	"door_x": -6.0,
+	"items": [
+		{
+			"id": "e1",
+			"k": "emitter",
+			"x": -7.6,
+			"z": 0.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "w_n_west",
+			"k": "wall",
+			"x": -4.25,
+			"z": -2.0,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 7.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_n_east",
+			"k": "wall",
+			"x": 2.0,
+			"z": -2.0,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"wall_w": 3.0,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "p_gate_n",
+			"k": "polarizer",
+			"x": 0.0,
+			"z": -1.2,
+			"a": 0.0,
+			"lock_mode": "locked",
+			"axis": 90.0
+		},
+		{
+			"id": "r_north",
+			"k": "receiver",
+			"x": 0.0,
+			"z": -5.78,
+			"a": 0.0,
+			"m": "any",
+			"lock_mode": "locked",
+			"min_i": 0.45,
+			"req_pol": 90,
+			"wm": true
+		},
+		{
+			"id": "w_e_south",
+			"k": "wall",
+			"x": 3.5,
+			"z": 4.25,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 3.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "w_e_north",
+			"k": "wall",
+			"x": 3.5,
+			"z": -2.25,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"wall_w": 7.5,
+			"wall_h": 3.4,
+			"wall_d": 0.3
+		},
+		{
+			"id": "p_gate_e",
+			"k": "polarizer",
+			"x": 4.6,
+			"z": 2.0,
+			"a": 90.0,
+			"lock_mode": "locked",
+			"axis": 0.0
+		},
+		{
+			"id": "r_east",
+			"k": "receiver",
+			"x": 7.78,
+			"z": 2.0,
+			"a": -90.0,
+			"m": "any",
+			"lock_mode": "locked",
+			"min_i": 0.45,
+			"req_pol": 0,
+			"wm": true
+		},
+		{
+			"id": "pbs",
+			"k": "pbs",
+			"x": -2.0,
+			"z": 2.6,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m1",
+			"k": "mirror",
+			"x": -1.4,
+			"z": 2.6,
+			"a": 315.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m2",
+			"k": "mirror",
+			"x": 0.2,
+			"z": 2.6,
+			"a": 135.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "m3",
+			"k": "mirror",
+			"x": 1.8,
+			"z": 2.6,
+			"a": 135.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_split",
+			"k": "splitter",
+			"x": 4.0,
+			"z": -3.4,
+			"a": 225.0,
+			"lock_mode": "free"
+		},
+		{
+			"id": "decoy_pol",
+			"k": "polarizer",
+			"x": 5.4,
+			"z": -3.4,
+			"a": 90.0,
+			"lock_mode": "free",
+			"axis": 0.0
+		}
+	],
+	"solution": {
+		"pbs": {
+			"x": 0.0,
+			"z": 0.0,
+			"a": 225.0
+		},
+		"m1": {
+			"x": 1.0,
+			"z": 0.0,
+			"a": 315.0
+		},
+		"m2": {
+			"x": 1.0,
+			"z": 2.0,
+			"a": 135.0
+		}
+	}
+}

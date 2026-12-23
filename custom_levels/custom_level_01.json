@@ -1,0 +1,250 @@
+{
+	"coherent": false,
+	"door_x": -4.5,
+	"id": "custom_level_01",
+	"items": [
+		{
+			"a": 90.0,
+			"c": "yellow",
+			"id": "sb_emitter_1",
+			"k": "emitter",
+			"lock_mode": "locked",
+			"x": -7.45,
+			"z": 0.952
+		},
+		{
+			"a": 45.0,
+			"id": "sb_mirror_3",
+			"k": "mirror",
+			"lock_mode": "free",
+			"x": -2.428,
+			"z": -5.263
+		},
+		{
+			"a": 90.0,
+			"c": "magenta",
+			"id": "sb_emitter_5",
+			"k": "emitter",
+			"lock_mode": "locked",
+			"x": -7.45,
+			"z": -1.86
+		},
+		{
+			"a": 45.0,
+			"id": "sb_splitter_6",
+			"k": "splitter",
+			"lock_mode": "free",
+			"x": -4.98,
+			"z": 5.029
+		},
+		{
+			"a": 45.0,
+			"coat": "all",
+			"id": "sb_dichroic_7",
+			"k": "dichroic",
+			"lock_mode": "free",
+			"x": -5.198,
+			"z": -5.294
+		},
+		{
+			"a": 45.0,
+			"coat": "all",
+			"id": "sb_dichroic_8",
+			"k": "dichroic",
+			"lock_mode": "free",
+			"x": -3.268,
+			"z": -5.346
+		},
+		{
+			"a": 39.73,
+			"id": "sb_mirror_9",
+			"k": "mirror",
+			"lock_mode": "free",
+			"x": -4.202,
+			"z": -5.335
+		},
+		{
+			"a": 180.0,
+			"c": "cyan",
+			"id": "sb_emitter_10",
+			"k": "emitter",
+			"lock_mode": "locked",
+			"x": -0.923,
+			"z": 5.45
+		},
+		{
+			"a": 45.0,
+			"coat": "all",
+			"id": "sb_dichroic_11",
+			"k": "dichroic",
+			"lock_mode": "free",
+			"x": -6.194,
+			"z": -5.315
+		},
+		{
+			"a": 90.0,
+			"id": "sb_receiver_12",
+			"k": "receiver",
+			"lock_mode": "locked",
+			"m": "red",
+			"min_i": 0.85,
+			"wm": true,
+			"x": -7.78,
+			"z": 3.68
+		},
+		{
+			"a": 90.0,
+			"id": "sb_receiver_13",
+			"k": "receiver",
+			"lock_mode": "locked",
+			"m": "any",
+			"min_i": 0.85,
+			"wm": true,
+			"x": -7.78,
+			"z": -3.592
+		},
+		{
+			"a": 180.0,
+			"id": "sb_receiver_14",
+			"k": "receiver",
+			"lock_mode": "locked",
+			"m": "magenta",
+			"min_i": 0.45,
+			"wm": true,
+			"x": 3.393,
+			"z": 5.78
+		},
+		{
+			"a": 270.0,
+			"id": "sb_receiver_15",
+			"k": "receiver",
+			"lock_mode": "locked",
+			"m": "yellow",
+			"min_i": 0.45,
+			"wm": true,
+			"x": 7.78,
+			"z": 0.91
+		},
+		{
+			"a": 45.0,
+			"id": "sb_splitter_16",
+			"k": "splitter",
+			"lock_mode": "free",
+			"x": -6.858,
+			"z": 5.029
+		},
+		{
+			"a": 45.0,
+			"id": "sb_mirror_17",
+			"k": "mirror",
+			"lock_mode": "free",
+			"x": -4.077,
+			"z": 5.06
+		},
+		{
+			"a": 0.0,
+			"id": "sb_receiver_16",
+			"k": "receiver",
+			"lock_mode": "locked",
+			"m": "cyan",
+			"min_i": 0.85,
+			"wm": true,
+			"x": -0.872,
+			"z": -5.78
+		},
+		{
+			"a": 45.0,
+			"coat": "all",
+			"id": "sb_dichroic_17",
+			"k": "dichroic",
+			"lock_mode": "free",
+			"x": -7.117,
+			"z": -5.294
+		},
+		{
+			"a": 225.0,
+			"id": "sb_splitter_18",
+			"k": "splitter",
+			"lock_mode": "free",
+			"x": -3.154,
+			"z": 5.123
+		},
+		{
+			"a": 45.0,
+			"id": "sb_mirror_19",
+			"k": "mirror",
+			"lock_mode": "free",
+			"x": -5.883,
+			"z": 4.998
+		}
+	],
+	"principle_note": "",
+	"room_d": 12.0,
+	"room_h": 3.8,
+	"room_w": 16.0,
+	"schema": "OPTICS_LEVEL_v1",
+	"solution": {
+		"sb_dichroic_11": {
+			"a": 307.94,
+			"coat": "blue",
+			"x": -0.903,
+			"z": -1.87
+		},
+		"sb_dichroic_17": {
+			"a": 101.54,
+			"coat": "red",
+			"x": 5.696,
+			"z": -1.87
+		},
+		"sb_dichroic_7": {
+			"a": 104.8,
+			"coat": "all",
+			"x": 1.857,
+			"z": -1.881
+		},
+		"sb_dichroic_8": {
+			"a": 19.81,
+			"coat": "all",
+			"x": -1.629,
+			"z": 0.983
+		},
+		"sb_mirror_17": {
+			"a": 304.2,
+			"x": -4.856,
+			"z": 5.268
+		},
+		"sb_mirror_19": {
+			"a": 225.0,
+			"x": -6.547,
+			"z": 5.278
+		},
+		"sb_mirror_3": {
+			"a": 168.39,
+			"x": -2.469,
+			"z": 4.344
+		},
+		"sb_mirror_9": {
+			"a": 354.73,
+			"x": 4.067,
+			"z": -3.769
+		},
+		"sb_splitter_16": {
+			"a": 225.0,
+			"x": -7.45,
+			"z": 5.185
+		},
+		"sb_splitter_18": {
+			"a": 225.0,
+			"x": -3.849,
+			"z": 5.268
+		},
+		"sb_splitter_6": {
+			"a": 307.87,
+			"x": -5.696,
+			"z": 5.278
+		}
+	},
+	"solution_text": "",
+	"title": "自定义光学测试室",
+	"verified": true
+}

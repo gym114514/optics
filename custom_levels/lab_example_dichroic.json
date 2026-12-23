@@ -1,0 +1,59 @@
+{
+	"schema": "OPTICS_LEVEL_v1",
+	"id": "lab_example_dichroic",
+	"title": "示例关卡 · 二向色双靶分拣",
+	"principle_note": "将二向色镜切换为「反射红光」并转至 225°，即可同时点亮北侧红靶与东侧青靶。",
+	"solution_text": "d1 切红膜并转至 225°",
+	"verified": true,
+	"coherent": false,
+	"room_w": 16.0,
+	"room_d": 12.0,
+	"room_h": 3.8,
+	"door_x": -4.5,
+	"items": [
+		{
+			"id": "em_1",
+			"k": "emitter",
+			"x": -6.0,
+			"z": 0.0,
+			"a": 90.0,
+			"c": "white",
+			"lock_mode": "locked"
+		},
+		{
+			"id": "d1",
+			"k": "dichroic",
+			"x": 0.0,
+			"z": 0.0,
+			"a": 180.0,
+			"coat": "all",
+			"lock_mode": "fixed"
+		},
+		{
+			"id": "r_north_red",
+			"k": "receiver",
+			"x": 0.0,
+			"z": -5.78,
+			"a": 0.0,
+			"m": "red",
+			"wm": true,
+			"lock_mode": "locked"
+		},
+		{
+			"id": "r_east_cyan",
+			"k": "receiver",
+			"x": 7.78,
+			"z": 0.0,
+			"a": -90.0,
+			"m": "cyan",
+			"wm": true,
+			"lock_mode": "locked"
+		}
+	],
+	"solution": {
+		"d1": {
+			"a": 225.0,
+			"coat": "red"
+		}
+	}
+}
