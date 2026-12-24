@@ -153,6 +153,7 @@ var fps_hide_player_btn: Button
 var keybind_btns: Dictionary = {}
 var rebinding_action := ""
 var shadows_btn: Button
+var refl_btn: Button
 var mirror_qual_btn: Button
 var manual_tab_guide_btn: Button
 var manual_tab_enc_btn: Button
@@ -258,6 +259,8 @@ var current_settings: Dictionary = {
 	"glow": true,
 	"glow_intensity": 0.65,
 	"shadows": true,
+	"shadow_quality": "medium",
+	"reflections": true,
 	"msaa": 1, # 0=OFF, 1=2x, 2=4x
 	"floor_grid_tex": true,
 	"wall_style": "panel",
@@ -1384,14 +1387,28 @@ func _build_settings_panel() -> void:
 		settings_changed.emit(current_settings.duplicate())
 	)
 
-	shadows_btn = _btn("实时柔和阴影 (Shadows)：开启", func() -> void:
-		current_settings["shadows"] = not bool(current_settings.get("shadows", true))
+	shadows_btn = _btn("实时阴影质量 (Shadows)：中", func() -> void:
+		var order := ["off", "low", "medium", "high"]
+		var cur_sq := String(current_settings.get("shadow_quality", "medium" if bool(current_settings.get("shadows", true)) else "off"))
+		var idx := order.find(cur_sq)
+		var nxt: String = order[(idx + 1) % order.size()]
+		current_settings["shadow_quality"] = nxt
+		current_settings["shadows"] = (nxt != "off")
 		current_settings["quality"] = "custom"
 		_refresh_settings_labels()
 		settings_changed.emit(current_settings.duplicate())
 		ui_clicked.emit()
 	, false)
 	col.add_child(shadows_btn)
+
+	refl_btn = _btn("表面反光与金属高光 (Reflections)：开启 ✓", func() -> void:
+		current_settings["reflections"] = not bool(current_settings.get("reflections", true))
+		current_settings["quality"] = "custom"
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(refl_btn)
 
 	msaa_btn = _btn("抗锯齿 (MSAA)：4×", func() -> void:
 		current_settings["msaa"] = (int(current_settings.get("msaa", 2)) + 1) % 3
@@ -1593,6 +1610,8 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["glow"] = false
 		current_settings["glow_intensity"] = 0.40
 		current_settings["shadows"] = false
+		current_settings["shadow_quality"] = "off"
+		current_settings["reflections"] = false
 		current_settings["msaa"] = 0
 		current_settings["floor_grid_tex"] = false
 		current_settings["wall_style"] = "solid"
@@ -1603,7 +1622,9 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 	elif preset == "medium":
 		current_settings["glow"] = true
 		current_settings["glow_intensity"] = 0.45
-		current_settings["shadows"] = false
+		current_settings["shadows"] = true
+		current_settings["shadow_quality"] = "low"
+		current_settings["reflections"] = true
 		current_settings["msaa"] = 1
 		current_settings["floor_grid_tex"] = true
 		current_settings["wall_style"] = "arch"
@@ -1615,6 +1636,8 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["glow"] = true
 		current_settings["glow_intensity"] = 0.65
 		current_settings["shadows"] = true
+		current_settings["shadow_quality"] = "high"
+		current_settings["reflections"] = true
 		current_settings["msaa"] = 2
 		current_settings["floor_grid_tex"] = true
 		current_settings["wall_style"] = "arch"
@@ -1717,7 +1740,16 @@ func _refresh_settings_labels() -> void:
 		fps_hide_player_btn.text = "第一人称隐藏自身角色：%s" % ("开启 ✓" if bool(current_settings.get("fps_hide_player", true)) else "关闭（可见自身）")
 	_refresh_keybind_buttons()
 	if is_instance_valid(shadows_btn):
-		shadows_btn.text = "实时柔和阴影 (Shadows)：%s" % ("开启 ✓" if bool(current_settings.get("shadows", true)) else "关闭")
+		var sq := String(current_settings.get("shadow_quality", "medium" if bool(current_settings.get("shadows", true)) else "off"))
+		var sq_map := {
+			"off": "关闭 (极速)",
+			"low": "低 (1024 · 单级)",
+			"medium": "中 (2048 · 双级)",
+			"high": "高 (4096 · 四级)",
+		}
+		shadows_btn.text = "实时阴影质量 (Shadows)：%s" % String(sq_map.get(sq, "中 (2048 · 双级)"))
+	if is_instance_valid(refl_btn):
+		refl_btn.text = "表面反光与金属高光 (Reflections)：%s" % ("开启 ✓" if bool(current_settings.get("reflections", true)) else "关闭 (省性能)")
 	if is_instance_valid(mute_btn):
 		mute_btn.text = "音效静音：已开启" if bool(current_settings.get("muted", false)) else "音效静音：关闭"
 	if is_instance_valid(fs_btn):

@@ -120,6 +120,8 @@ var settings: Dictionary = {
 	"glow": true,
 	"glow_intensity": 0.65,
 	"shadows": true,
+	"shadow_quality": "medium",
+	"reflections": true,
 	"msaa": 1,
 	"floor_grid_tex": true,
 	"wall_style": "arch",
@@ -4025,6 +4027,8 @@ func _load_settings() -> void:
 		settings["mirror_quality"] = "medium"
 		settings["msaa"] = 1
 		settings["shadows"] = false
+		settings["shadow_quality"] = "off"
+		settings["reflections"] = true
 		settings["glow"] = false
 		settings["ambient_dust"] = false
 		settings["render_scale_idx"] = 3
@@ -4116,8 +4120,28 @@ func _apply_settings() -> void:
 			settings["music_track"] = resolved_mode
 			ui.set_settings_data(settings)
 	var fill_l := get_node_or_null("GlobalFillLight") as DirectionalLight3D
+	var sq := String(settings.get("shadow_quality", "medium" if bool(settings.get("shadows", true)) else "off"))
 	if fill_l != null:
-		fill_l.shadow_enabled = bool(settings.get("shadows", true))
+		if sq == "off":
+			fill_l.shadow_enabled = false
+		elif sq == "low":
+			fill_l.shadow_enabled = true
+			fill_l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			fill_l.directional_shadow_max_distance = 18.0
+			fill_l.shadow_blur = 1.0
+			RenderingServer.directional_shadow_atlas_set_size(1024, false)
+		elif sq == "medium":
+			fill_l.shadow_enabled = true
+			fill_l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			fill_l.directional_shadow_max_distance = 26.0
+			fill_l.shadow_blur = 1.6
+			RenderingServer.directional_shadow_atlas_set_size(2048, false)
+		else:
+			fill_l.shadow_enabled = true
+			fill_l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+			fill_l.directional_shadow_max_distance = 36.0
+			fill_l.shadow_blur = 2.2
+			RenderingServer.directional_shadow_atlas_set_size(4096, true)
 	if not DisplayServer.get_name().to_lower().contains("headless"):
 		var want_fs := bool(settings.get("fullscreen", false))
 		var cur_mode := DisplayServer.window_get_mode()
@@ -4191,6 +4215,11 @@ func _apply_settings() -> void:
 		var btex: Texture2D = tex_baffle_styles.get(b_style, null)
 		mat_baffle.albedo_texture = btex
 		mat_baffle.albedo_color = Color.WHITE if btex != null else Color(0.11, 0.14, 0.15)
+	var use_refl := bool(settings.get("reflections", true))
+	for rm in [mat_wall, mat_floor, mat_ceiling, mat_baffle, mat_iron, mat_brass, mat_enamel, mat_door]:
+		if rm != null:
+			rm.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX if use_refl else BaseMaterial3D.SPECULAR_DISABLED
+			rm.metallic_specular = 0.5 if use_refl else 0.0
 	if is_instance_valid(ambient_dust_mmi):
 		ambient_dust_mmi.visible = bool(settings.get("ambient_dust", true))
 
