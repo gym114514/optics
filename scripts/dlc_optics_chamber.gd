@@ -122,6 +122,8 @@ var settings: Dictionary = {
 	"shadows": true,
 	"shadow_quality": "medium",
 	"reflections": true,
+	"lite_geometry": false,
+	"touch_mode": "auto",
 	"msaa": 1,
 	"floor_grid_tex": true,
 	"wall_style": "arch",
@@ -288,6 +290,7 @@ func _ready() -> void:
 		var msg := import_share_code(code_s)
 		ui.show_solved_banner(msg)
 	)
+	ui.touch_action_pressed.connect(_on_touch_action)
 	leaderboard.leaderboard_updated.connect(func(cid: String, board: Dictionary) -> void:
 		if ui.leaderboard_panel.visible and Catalog.get_chamber_id(ui.lb_current_idx) == cid:
 			ui.update_leaderboard_board(board)
@@ -910,6 +913,7 @@ func _load_hub() -> void:
 	_apply_hub_mirror_quality()
 	_build_ambient_dust(24.0, 22.0, 5.6)
 	_build_element_info_labels()
+	_apply_lite_geometry_all()
 	if audio != null and audio.has_method("set_music_theme"):
 		audio.set_music_theme("hub")
 	ui.set_chamber(current_chamber, "中央光学大厅  ·  OPTICS LAB ATRIUM", "", "欢迎来到中央光学大厅！走到 5 座章节传送门前按 [E / 左键] 选择关卡，也可以玩中央三棱镜彩蛋或查看奖杯展柜与双人翼预告。")
@@ -1002,6 +1006,8 @@ func _theme_for_chamber(index: int) -> String:
 
 
 func _build_element_info_labels() -> void:
+	if bool(settings.get("lite_geometry", false)):
+		_apply_lite_geometry_all()
 	info_labels.clear()
 	for cid in controls.keys():
 		var ctrl: Dictionary = controls[cid]
@@ -4127,14 +4133,16 @@ func _on_title_continue() -> void:
 
 func _load_settings() -> void:
 	if OS.has_feature("web") and not FileAccess.file_exists(SETTINGS_PATH):
-		settings["mirror_quality"] = "medium"
-		settings["msaa"] = 1
+		var is_mob := _is_mobile_device()
+		settings["mirror_quality"] = "off" if is_mob else "medium"
+		settings["msaa"] = 0 if is_mob else 1
 		settings["shadows"] = false
 		settings["shadow_quality"] = "off"
 		settings["reflections"] = false
 		settings["glow"] = false
 		settings["ambient_dust"] = false
-		settings["render_scale_idx"] = 3
+		settings["lite_geometry"] = true
+		settings["render_scale_idx"] = 1 if is_mob else 3
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f != null:
@@ -4325,6 +4333,118 @@ func _apply_settings() -> void:
 			rm.metallic_specular = 0.5 if use_refl else 0.0
 	if is_instance_valid(ambient_dust_mmi):
 		ambient_dust_mmi.visible = bool(settings.get("ambient_dust", true))
+	_apply_touch_mode_setting()
+	_apply_lite_geometry_all()
+
+
+func _is_mobile_device() -> bool:
+	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile"):
+		return true
+	return DisplayServer.is_touchscreen_available()
+
+
+func _apply_touch_mode_setting() -> void:
+	var tm := String(settings.get("touch_mode", "auto"))
+	var want_touch := (tm == "on") or (tm == "auto" and _is_mobile_device())
+	if is_instance_valid(player):
+		player.set_touch_controls_active(want_touch)
+	if is_instance_valid(ui):
+		ui.set_touch_controls_enabled(want_touch)
+
+
+func _apply_lite_geometry_all() -> void:
+	var lite := bool(settings.get("lite_geometry", false))
+	if is_instance_valid(chamber_root):
+		_apply_lite_geometry_to_tree(chamber_root, lite)
+	if is_instance_valid(beam_root):
+		_apply_lite_geometry_to_tree(beam_root, lite)
+	if is_instance_valid(player) and is_instance_valid(player.local_body_root):
+		_apply_lite_geometry_to_tree(player.local_body_root, lite)
+
+
+func _apply_lite_geometry_to_tree(node: Node, lite: bool) -> void:
+	# Pure visual tessellation reduction — NEVER touches CollisionShape3D / StaticBody3D / Area3D!
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var m: Mesh = mi.mesh
+		if m is SphereMesh:
+			var sm := m as SphereMesh
+			sm.radial_segments = 10 if lite else 28
+			sm.rings = 6 if lite else 14
+		elif m is TorusMesh:
+			var tm := m as TorusMesh
+			tm.rings = 14 if lite else 32
+			tm.ring_segments = 7 if lite else 16
+		elif m is CylinderMesh:
+			var cm := m as CylinderMesh
+			cm.radial_segments = 8 if lite else 24
+			cm.rings = 1
+		elif m is CapsuleMesh:
+			var cap := m as CapsuleMesh
+			cap.radial_segments = 10 if lite else 24
+			cap.rings = 4 if lite else 8
+		if lite:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch in node.get_children():
+		_apply_lite_geometry_to_tree(ch, lite)
+
+
+func _on_touch_action(act: String) -> void:
+	if ui.menu_open or ui.title_open:
+		return
+	if act == "topdown":
+		_set_top_down_mode(not top_down_mode)
+		return
+	elif act == "reset":
+		_reset_chamber()
+		return
+	elif act == "jump":
+		if is_instance_valid(player):
+			player.request_mobile_jump()
+		return
+
+	var target_id := ""
+	if top_down_mode:
+		target_id = top_drag_id if not top_drag_id.is_empty() else top_hover_id
+		if target_id.is_empty() and not controls.is_empty():
+			target_id = String(controls.keys()[0])
+	elif not carried_id.is_empty():
+		target_id = carried_id
+	elif is_instance_valid(player) and player.target != null:
+		target_id = player.target.station_id
+
+	if act == "carry":
+		if not carried_id.is_empty():
+			_drop_portable()
+		elif not target_id.is_empty() and controls.has(target_id) and bool(controls[target_id].get("free", false)):
+			_pickup_portable(target_id)
+		return
+	if act == "stow":
+		if not target_id.is_empty():
+			_stow_portable(target_id)
+		return
+	if act == "cycle":
+		if not target_id.is_empty():
+			_cycle_dichroic_coat(target_id)
+		return
+	if act == "interact":
+		if not top_down_mode and carried_id.is_empty() and is_instance_valid(player) and player.target != null:
+			var sid := String(player.target.station_id)
+			if sid.begins_with("hub_"):
+				_handle_hub_interact(sid)
+				return
+			if controls.has(sid) and bool(controls[sid].get("free", false)):
+				_adjust_control(sid, 1)
+				return
+			player.trigger_interact()
+			return
+		if not target_id.is_empty() and controls.has(target_id):
+			_adjust_control(target_id, 1)
+		return
+	if act == "reverse":
+		if not target_id.is_empty() and controls.has(target_id):
+			_adjust_control(target_id, -1)
+		return
 
 
 # =============================================================================

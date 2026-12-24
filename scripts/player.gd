@@ -17,6 +17,9 @@ const GRAVITY := 15.0
 @onready var body_shape: CollisionShape3D = $BodyShape
 
 var panel_open := false
+var touch_controls_active := false
+var mobile_move_vec := Vector2.ZERO
+var _mobile_jump_queued := false
 var crouched := false
 var sprinting := false
 var crouch_blend := 0.0
@@ -55,7 +58,8 @@ func _ready() -> void:
 	camera.cull_mask = camera.cull_mask & (~10)
 	camera.position.z = -0.17
 	_build_local_body_mesh()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not (OS.has_feature("web_android") or OS.has_feature("web_ios") or DisplayServer.is_touchscreen_available()):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _build_local_body_mesh() -> void:
@@ -158,8 +162,37 @@ func play_emote(emote_id: String) -> void:
 
 func set_panel_open(open: bool) -> void:
 	panel_open = open
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	if touch_controls_active:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	mobile_move_vec = Vector2.ZERO
 	_update_target(null)
+
+
+func set_touch_controls_active(enabled: bool) -> void:
+	touch_controls_active = enabled
+	if enabled:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func apply_look_delta(rel: Vector2) -> void:
+	if panel_open:
+		return
+	var sens := LOOK_SENSITIVITY * sensitivity_mult * 1.45
+	yaw_goal -= rel.x * sens
+	pitch_goal = clampf(pitch_goal - rel.y * sens, -1.45, 1.45)
+
+
+func request_mobile_jump() -> void:
+	_mobile_jump_queued = true
+
+
+func trigger_interact() -> bool:
+	if target != null:
+		station_used.emit(target)
+		return true
+	return false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if panel_open:
@@ -170,7 +203,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if not touch_controls_active and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
 		return
@@ -261,15 +294,19 @@ func _process(delta: float) -> void:
 		camera.rotation.z = 0.0
 
 func _physics_process(delta: float) -> void:
-	var active := not panel_open and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var active := not panel_open and (touch_controls_active or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	var axis := Vector2.ZERO
 	sprinting = false
 	if active:
 		axis = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if mobile_move_vec.length_squared() > 0.001:
+			axis = (axis + mobile_move_vec).limit_length(1.0)
 		_set_crouch(Input.is_action_pressed("crouch"))
-		if InputMap.has_action("sprint") and Input.is_action_pressed("sprint") and not crouched and axis.length_squared() > 0.01:
+		if ((InputMap.has_action("sprint") and Input.is_action_pressed("sprint")) or mobile_move_vec.length() > 0.88) and not crouched and axis.length_squared() > 0.01:
 			sprinting = true
-		if InputMap.has_action("jump") and Input.is_action_just_pressed("jump") and is_on_floor():
+		var want_jump := _mobile_jump_queued or (InputMap.has_action("jump") and Input.is_action_just_pressed("jump"))
+		_mobile_jump_queued = false
+		if want_jump and is_on_floor():
 			if crouched:
 				_set_crouch(false)
 			if not crouched:

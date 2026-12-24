@@ -42,6 +42,7 @@ signal leaderboard_submit_requested(chamber_idx: int)
 signal leaderboard_profile_changed(player_name: String, api_url: String)
 signal leaderboard_load_code_requested(code: String)
 signal leaderboard_open_requested()
+signal touch_action_pressed(act: String)
 
 const PAPER := Color("#eeeede")
 const MINT := Color("#93dfb6")
@@ -111,6 +112,17 @@ var lb_meta_lbl := Label.new()
 var lb_rows_box := VBoxContainer.new()
 var lb_current_idx: int = 16
 var local_levels_panel := PanelContainer.new()
+var touch_layer := Control.new()
+var touch_joy_base := Panel.new()
+var touch_joy_knob := Panel.new()
+var touch_fps_pad := VBoxContainer.new()
+var touch_td_pad := HBoxContainer.new()
+var touch_topdown_btn: Button = null
+var _touch_active := false
+var _joy_touch_id := -1
+var _look_touch_id := -1
+var _joy_origin := Vector2.ZERO
+const JOY_RADIUS := 56.0
 var local_levels_list_box := VBoxContainer.new()
 var local_lvl_dir_lbl := Label.new()
 var local_lvl_status_lbl := Label.new()
@@ -154,6 +166,8 @@ var keybind_btns: Dictionary = {}
 var rebinding_action := ""
 var shadows_btn: Button
 var refl_btn: Button
+var lite_geo_btn: Button
+var touch_mode_btn: Button
 var mirror_qual_btn: Button
 var manual_tab_guide_btn: Button
 var manual_tab_enc_btn: Button
@@ -261,6 +275,8 @@ var current_settings: Dictionary = {
 	"shadows": true,
 	"shadow_quality": "medium",
 	"reflections": true,
+	"lite_geometry": false,
+	"touch_mode": "auto",
 	"msaa": 1, # 0=OFF, 1=2x, 2=4x
 	"floor_grid_tex": true,
 	"wall_style": "panel",
@@ -384,6 +400,7 @@ func _ready() -> void:
 	_build_coop_panel()
 	_build_leaderboard_panel()
 	_build_sandbox_bar()
+	_build_touch_controls()
 	_build_transition_overlays()
 
 
@@ -523,6 +540,7 @@ func _apply_note_visibility() -> void:
 
 func set_top_down_hint(active: bool) -> void:
 	top_down_active = active
+	_sync_touch_mode_layout()
 	if active:
 		aim_dot.hide()
 		aim_ring.hide()
@@ -1410,6 +1428,26 @@ func _build_settings_panel() -> void:
 	, false)
 	col.add_child(refl_btn)
 
+	lite_geo_btn = _btn("轻量化低面数建模 (碰撞不变)：关闭", func() -> void:
+		current_settings["lite_geometry"] = not bool(current_settings.get("lite_geometry", false))
+		current_settings["quality"] = "custom"
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(lite_geo_btn)
+
+	touch_mode_btn = _btn("手机触屏虚拟操控：自动检测", func() -> void:
+		var order := ["auto", "on", "off"]
+		var cur_t := String(current_settings.get("touch_mode", "auto"))
+		var tidx := order.find(cur_t)
+		current_settings["touch_mode"] = order[(tidx + 1) % order.size()]
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(touch_mode_btn)
+
 	msaa_btn = _btn("抗锯齿 (MSAA)：4×", func() -> void:
 		current_settings["msaa"] = (int(current_settings.get("msaa", 2)) + 1) % 3
 		current_settings["quality"] = "custom"
@@ -1612,6 +1650,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["shadows"] = false
 		current_settings["shadow_quality"] = "off"
 		current_settings["reflections"] = false
+		current_settings["lite_geometry"] = true
 		current_settings["msaa"] = 0
 		current_settings["floor_grid_tex"] = false
 		current_settings["wall_style"] = "solid"
@@ -1625,6 +1664,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["shadows"] = true
 		current_settings["shadow_quality"] = "low"
 		current_settings["reflections"] = true
+		current_settings["lite_geometry"] = true
 		current_settings["msaa"] = 1
 		current_settings["floor_grid_tex"] = true
 		current_settings["wall_style"] = "arch"
@@ -1638,6 +1678,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["shadows"] = true
 		current_settings["shadow_quality"] = "high"
 		current_settings["reflections"] = true
+		current_settings["lite_geometry"] = false
 		current_settings["msaa"] = 2
 		current_settings["floor_grid_tex"] = true
 		current_settings["wall_style"] = "arch"
@@ -1750,6 +1791,12 @@ func _refresh_settings_labels() -> void:
 		shadows_btn.text = "实时阴影质量 (Shadows)：%s" % String(sq_map.get(sq, "中 (2048 · 双级)"))
 	if is_instance_valid(refl_btn):
 		refl_btn.text = "表面反光与金属高光 (Reflections)：%s" % ("开启 ✓" if bool(current_settings.get("reflections", true)) else "关闭 (省性能)")
+	if is_instance_valid(lite_geo_btn):
+		lite_geo_btn.text = "轻量化低面数建模 (碰撞不变)：%s" % ("开启 ✓ (省 80% 面数)" if bool(current_settings.get("lite_geometry", false)) else "关闭 (高模)")
+	if is_instance_valid(touch_mode_btn):
+		var tm := String(current_settings.get("touch_mode", "auto"))
+		var tm_map := {"auto": "自动检测 (手机/触屏开启)", "on": "强制开启 ✓", "off": "关闭"}
+		touch_mode_btn.text = "手机触屏虚拟操控：%s" % String(tm_map.get(tm, "自动检测"))
 	if is_instance_valid(mute_btn):
 		mute_btn.text = "音效静音：已开启" if bool(current_settings.get("muted", false)) else "音效静音：关闭"
 	if is_instance_valid(fs_btn):
@@ -3512,3 +3559,171 @@ func _build_local_levels_panel() -> void:
 	col.add_child(close_b)
 
 	local_levels_panel.hide()
+
+
+func set_touch_controls_enabled(enabled: bool) -> void:
+	_touch_active = enabled
+	touch_layer.visible = enabled
+	if not enabled:
+		_joy_touch_id = -1
+		_look_touch_id = -1
+		if is_instance_valid(world_player):
+			world_player.mobile_move_vec = Vector2.ZERO
+	_sync_touch_mode_layout()
+
+
+func _sync_touch_mode_layout() -> void:
+	if not is_instance_valid(touch_layer):
+		return
+	touch_joy_base.visible = not top_down_active
+	touch_fps_pad.visible = not top_down_active
+	touch_td_pad.visible = top_down_active
+	if is_instance_valid(touch_topdown_btn):
+		touch_topdown_btn.text = "第一人称" if top_down_active else "俯视蓝图"
+
+
+func _make_touch_btn(txt: String, act: String, primary: bool = false, min_sz: Vector2 = Vector2(78, 48)) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = min_sz
+	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_stylebox_override("normal", _plate(Color("#e6b979e6") if primary else Color("#102422d8"), GOLD if primary else CYAN, 8, 12, 2, 4))
+	b.add_theme_stylebox_override("pressed", _plate(PAPER if primary else Color("#244c46f0"), GOLD, 8, 12, 2, 0))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, INK if primary else PAPER)
+	b.pressed.connect(func() -> void:
+		ui_clicked.emit()
+		if act == "menu":
+			_open_menu()
+		else:
+			touch_action_pressed.emit(act)
+	)
+	return b
+
+
+func _build_touch_controls() -> void:
+	hud.add_child(touch_layer)
+	touch_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	touch_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	touch_joy_base.custom_minimum_size = Vector2(144, 144)
+	touch_joy_base.size = Vector2(144, 144)
+	touch_joy_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	touch_joy_base.offset_left = 28
+	touch_joy_base.offset_bottom = -28
+	touch_joy_base.offset_top = -172
+	touch_joy_base.offset_right = 172
+	touch_joy_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_joy_base.add_theme_stylebox_override("panel", _plate(Color(0.06, 0.14, 0.14, 0.42), Color(0.40, 0.90, 1.0, 0.65), 0, 72, 2, 0))
+	touch_layer.add_child(touch_joy_base)
+
+	touch_joy_knob.size = Vector2(56, 56)
+	touch_joy_knob.position = Vector2(44, 44)
+	touch_joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_joy_knob.add_theme_stylebox_override("panel", _plate(Color(0.90, 0.72, 0.47, 0.82), PAPER, 0, 28, 2, 4))
+	touch_joy_base.add_child(touch_joy_knob)
+
+	var top_bar := HBoxContainer.new()
+	top_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_bar.offset_right = -18
+	top_bar.offset_top = 18
+	top_bar.offset_left = -310
+	top_bar.offset_bottom = 68
+	top_bar.alignment = BoxContainer.ALIGNMENT_END
+	top_bar.add_theme_constant_override("separation", 8)
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_layer.add_child(top_bar)
+
+	touch_topdown_btn = _make_touch_btn("俯视蓝图", "topdown", true, Vector2(96, 44))
+	top_bar.add_child(touch_topdown_btn)
+	top_bar.add_child(_make_touch_btn("重置", "reset", false, Vector2(68, 44)))
+	top_bar.add_child(_make_touch_btn("菜单", "menu", false, Vector2(68, 44)))
+
+	touch_fps_pad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	touch_fps_pad.offset_right = -22
+	touch_fps_pad.offset_bottom = -22
+	touch_fps_pad.offset_left = -220
+	touch_fps_pad.offset_top = -200
+	touch_fps_pad.alignment = BoxContainer.ALIGNMENT_END
+	touch_fps_pad.add_theme_constant_override("separation", 8)
+	touch_fps_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_layer.add_child(touch_fps_pad)
+
+	var row1 := HBoxContainer.new()
+	row1.alignment = BoxContainer.ALIGNMENT_END
+	row1.add_theme_constant_override("separation", 8)
+	row1.add_child(_make_touch_btn("搬运 G", "carry", false, Vector2(82, 46)))
+	row1.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(82, 46)))
+	touch_fps_pad.add_child(row1)
+
+	var row2 := HBoxContainer.new()
+	row2.alignment = BoxContainer.ALIGNMENT_END
+	row2.add_theme_constant_override("separation", 8)
+	row2.add_child(_make_touch_btn("反转 Q", "reverse", false, Vector2(82, 52)))
+	row2.add_child(_make_touch_btn("操作 E", "interact", true, Vector2(94, 52)))
+	touch_fps_pad.add_child(row2)
+
+	var row3 := HBoxContainer.new()
+	row3.alignment = BoxContainer.ALIGNMENT_END
+	row3.add_theme_constant_override("separation", 8)
+	row3.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(82, 44)))
+	row3.add_child(_make_touch_btn("跳跃", "jump", false, Vector2(82, 44)))
+	touch_fps_pad.add_child(row3)
+
+	touch_td_pad.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	touch_td_pad.offset_bottom = -18
+	touch_td_pad.offset_top = -72
+	touch_td_pad.alignment = BoxContainer.ALIGNMENT_CENTER
+	touch_td_pad.add_theme_constant_override("separation", 10)
+	touch_td_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_layer.add_child(touch_td_pad)
+	touch_td_pad.add_child(_make_touch_btn("↺ 左转", "reverse", false, Vector2(92, 48)))
+	touch_td_pad.add_child(_make_touch_btn("↻ 右转", "interact", true, Vector2(92, 48)))
+	touch_td_pad.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(92, 48)))
+	touch_td_pad.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(92, 48)))
+
+	touch_layer.hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _touch_active or menu_open or title_open or top_down_active:
+		return
+	var vp_w := get_viewport().get_visible_rect().size.x
+	if event is InputEventScreenTouch:
+		var ev := event as InputEventScreenTouch
+		if ev.pressed:
+			if ev.position.x < vp_w * 0.45 and _joy_touch_id == -1:
+				_joy_touch_id = ev.index
+				_joy_origin = touch_joy_base.get_global_rect().get_center()
+				_update_touch_joystick(ev.position)
+				get_viewport().set_input_as_handled()
+			elif ev.position.x >= vp_w * 0.45 and _look_touch_id == -1:
+				_look_touch_id = ev.index
+				get_viewport().set_input_as_handled()
+		else:
+			if ev.index == _joy_touch_id:
+				_joy_touch_id = -1
+				touch_joy_knob.position = Vector2(44, 44)
+				if is_instance_valid(world_player):
+					world_player.mobile_move_vec = Vector2.ZERO
+			elif ev.index == _look_touch_id:
+				_look_touch_id = -1
+	elif event is InputEventScreenDrag:
+		var ev := event as InputEventScreenDrag
+		if ev.index == _joy_touch_id:
+			_update_touch_joystick(ev.position)
+			get_viewport().set_input_as_handled()
+		elif ev.index == _look_touch_id:
+			if is_instance_valid(world_player):
+				world_player.apply_look_delta(ev.relative)
+			get_viewport().set_input_as_handled()
+
+
+func _update_touch_joystick(pos: Vector2) -> void:
+	var delta := pos - _joy_origin
+	if delta.length() > JOY_RADIUS:
+		delta = delta.normalized() * JOY_RADIUS
+	touch_joy_knob.position = Vector2(44, 44) + delta
+	if is_instance_valid(world_player):
+		world_player.mobile_move_vec = delta / JOY_RADIUS
