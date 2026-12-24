@@ -124,7 +124,7 @@ var _joy_touch_id := -1
 var _look_touch_id := -1
 var _joy_origin := Vector2.ZERO
 var _look_last_pos := Vector2.ZERO
-const JOY_RADIUS := 72.0
+const JOY_RADIUS := 82.0
 var local_levels_list_box := VBoxContainer.new()
 var local_lvl_dir_lbl := Label.new()
 var local_lvl_status_lbl := Label.new()
@@ -3589,14 +3589,14 @@ func _sync_touch_mode_layout() -> void:
 		touch_topdown_btn.text = "第一人称" if top_down_active else "俯视蓝图"
 
 
-func _make_touch_btn(txt: String, act: String, primary: bool = false, min_sz: Vector2 = Vector2(78, 48)) -> Button:
+func _make_touch_btn(txt: String, act: String, primary: bool = false, min_sz: Vector2 = Vector2(116, 60)) -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = min_sz
-	b.add_theme_font_size_override("font_size", 14)
-	b.add_theme_stylebox_override("normal", _plate(Color("#e6b979e6") if primary else Color("#102422d8"), GOLD if primary else CYAN, 8, 12, 2, 4))
-	b.add_theme_stylebox_override("pressed", _plate(PAPER if primary else Color("#244c46f0"), GOLD, 8, 12, 2, 0))
+	b.add_theme_font_size_override("font_size", 18)
+	b.add_theme_stylebox_override("normal", _plate(Color("#e6b979e6") if primary else Color("#102422dc"), GOLD if primary else CYAN, 10, 14, 2, 4))
+	b.add_theme_stylebox_override("pressed", _plate(PAPER if primary else Color("#244c46f0"), GOLD, 10, 14, 2, 0))
 	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(k, INK if primary else PAPER)
 	b.pressed.connect(func() -> void:
@@ -3614,94 +3614,94 @@ func _build_touch_controls() -> void:
 	touch_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	touch_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	touch_joy_base.custom_minimum_size = Vector2(196, 196)
-	touch_joy_base.size = Vector2(196, 196)
+	touch_joy_base.custom_minimum_size = Vector2(220, 220)
+	touch_joy_base.size = Vector2(220, 220)
 	touch_joy_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	touch_joy_base.offset_left = 26
-	touch_joy_base.offset_bottom = -22
-	touch_joy_base.offset_top = -218
-	touch_joy_base.offset_right = 222
+	touch_joy_base.offset_left = 24
+	touch_joy_base.offset_bottom = -20
+	touch_joy_base.offset_top = -240
+	touch_joy_base.offset_right = 244
 	touch_joy_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	touch_joy_base.add_theme_stylebox_override("panel", _plate(Color(0.06, 0.14, 0.14, 0.44), Color(0.40, 0.90, 1.0, 0.72), 0, 98, 2, 0))
+	touch_joy_base.add_theme_stylebox_override("panel", _plate(Color(0.06, 0.14, 0.14, 0.44), Color(0.40, 0.90, 1.0, 0.72), 0, 110, 2, 0))
 	touch_layer.add_child(touch_joy_base)
 
-	touch_joy_knob.size = Vector2(76, 76)
-	touch_joy_knob.position = Vector2(60, 60)
+	touch_joy_knob.size = Vector2(88, 88)
+	touch_joy_knob.position = Vector2(66, 66)
 	touch_joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	touch_joy_knob.add_theme_stylebox_override("panel", _plate(Color(0.90, 0.72, 0.47, 0.86), PAPER, 0, 38, 2, 4))
+	touch_joy_knob.add_theme_stylebox_override("panel", _plate(Color(0.90, 0.72, 0.47, 0.86), PAPER, 0, 44, 2, 4))
 	touch_joy_base.add_child(touch_joy_knob)
 
 	# Top-Center mobile quick bar (well clear of Bilibili App top-right capsule buttons!)
 	var top_bar := HBoxContainer.new()
 	top_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top_bar.offset_left = -165
-	top_bar.offset_right = 165
+	top_bar.offset_left = -220
+	top_bar.offset_right = 220
 	top_bar.offset_top = 12
-	top_bar.offset_bottom = 60
+	top_bar.offset_bottom = 72
 	top_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_bar.add_theme_constant_override("separation", 8)
+	top_bar.add_theme_constant_override("separation", 10)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_layer.add_child(top_bar)
 
-	touch_topdown_btn = _make_touch_btn("俯视蓝图", "topdown", true, Vector2(102, 46))
+	touch_topdown_btn = _make_touch_btn("俯视蓝图", "topdown", true, Vector2(134, 58))
 	top_bar.add_child(touch_topdown_btn)
-	top_bar.add_child(_make_touch_btn("重置", "reset", false, Vector2(74, 46)))
-	top_bar.add_child(_make_touch_btn("菜单", "menu", false, Vector2(74, 46)))
+	top_bar.add_child(_make_touch_btn("重置", "reset", false, Vector2(96, 58)))
+	top_bar.add_child(_make_touch_btn("菜单", "menu", false, Vector2(96, 58)))
 
 	# Quick Next-Chamber button (auto-shown once chamber is solved — no need to switch to FPS & walk through door!)
-	touch_next_btn = _make_touch_btn("▶ 进入下一关", "next", true, Vector2(168, 52))
+	touch_next_btn = _make_touch_btn("▶ 进入下一关", "next", true, Vector2(210, 62))
 	touch_next_btn.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	touch_next_btn.offset_left = -84
-	touch_next_btn.offset_right = 84
-	touch_next_btn.offset_top = 68
-	touch_next_btn.offset_bottom = 120
-	touch_next_btn.add_theme_font_size_override("font_size", 16)
+	touch_next_btn.offset_left = -105
+	touch_next_btn.offset_right = 105
+	touch_next_btn.offset_top = 80
+	touch_next_btn.offset_bottom = 142
+	touch_next_btn.add_theme_font_size_override("font_size", 20)
 	touch_next_btn.add_theme_stylebox_override("normal", _plate(Color("#45e082f0"), Color("#d6ffe6"), 10, 14, 2, 6))
 	touch_next_btn.hide()
 	touch_layer.add_child(touch_next_btn)
 
 	touch_fps_pad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	touch_fps_pad.offset_right = -22
-	touch_fps_pad.offset_bottom = -22
-	touch_fps_pad.offset_left = -220
-	touch_fps_pad.offset_top = -200
+	touch_fps_pad.offset_right = -20
+	touch_fps_pad.offset_bottom = -20
+	touch_fps_pad.offset_left = -286
+	touch_fps_pad.offset_top = -236
 	touch_fps_pad.alignment = BoxContainer.ALIGNMENT_END
-	touch_fps_pad.add_theme_constant_override("separation", 8)
+	touch_fps_pad.add_theme_constant_override("separation", 10)
 	touch_fps_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_layer.add_child(touch_fps_pad)
 
 	var row1 := HBoxContainer.new()
 	row1.alignment = BoxContainer.ALIGNMENT_END
-	row1.add_theme_constant_override("separation", 8)
-	row1.add_child(_make_touch_btn("搬运 G", "carry", false, Vector2(82, 46)))
-	row1.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(82, 46)))
+	row1.add_theme_constant_override("separation", 10)
+	row1.add_child(_make_touch_btn("搬运 G", "carry", false, Vector2(116, 60)))
+	row1.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(116, 60)))
 	touch_fps_pad.add_child(row1)
 
 	var row2 := HBoxContainer.new()
 	row2.alignment = BoxContainer.ALIGNMENT_END
-	row2.add_theme_constant_override("separation", 8)
-	row2.add_child(_make_touch_btn("反转 Q", "reverse", false, Vector2(82, 52)))
-	row2.add_child(_make_touch_btn("操作 E", "interact", true, Vector2(94, 52)))
+	row2.add_theme_constant_override("separation", 10)
+	row2.add_child(_make_touch_btn("反转 Q", "reverse", false, Vector2(116, 66)))
+	row2.add_child(_make_touch_btn("操作 E", "interact", true, Vector2(130, 66)))
 	touch_fps_pad.add_child(row2)
 
 	var row3 := HBoxContainer.new()
 	row3.alignment = BoxContainer.ALIGNMENT_END
-	row3.add_theme_constant_override("separation", 8)
-	row3.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(82, 44)))
-	row3.add_child(_make_touch_btn("跳跃", "jump", false, Vector2(82, 44)))
+	row3.add_theme_constant_override("separation", 10)
+	row3.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(116, 58)))
+	row3.add_child(_make_touch_btn("跳跃", "jump", false, Vector2(116, 58)))
 	touch_fps_pad.add_child(row3)
 
 	touch_td_pad.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	touch_td_pad.offset_bottom = -18
-	touch_td_pad.offset_top = -72
+	touch_td_pad.offset_bottom = -16
+	touch_td_pad.offset_top = -84
 	touch_td_pad.alignment = BoxContainer.ALIGNMENT_CENTER
-	touch_td_pad.add_theme_constant_override("separation", 10)
+	touch_td_pad.add_theme_constant_override("separation", 12)
 	touch_td_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_layer.add_child(touch_td_pad)
-	touch_td_pad.add_child(_make_touch_btn("↺ 左转", "reverse", false, Vector2(92, 48)))
-	touch_td_pad.add_child(_make_touch_btn("↻ 右转", "interact", true, Vector2(92, 48)))
-	touch_td_pad.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(92, 48)))
-	touch_td_pad.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(92, 48)))
+	touch_td_pad.add_child(_make_touch_btn("↺ 左转", "reverse", false, Vector2(128, 64)))
+	touch_td_pad.add_child(_make_touch_btn("↻ 右转", "interact", true, Vector2(128, 64)))
+	touch_td_pad.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(128, 64)))
+	touch_td_pad.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(128, 64)))
 
 	touch_layer.hide()
 
@@ -3725,7 +3725,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if ev.index == _joy_touch_id:
 				_joy_touch_id = -1
-				touch_joy_knob.position = Vector2(60, 60)
+				touch_joy_knob.position = Vector2(66, 66)
 				if is_instance_valid(world_player):
 					world_player.mobile_move_vec = Vector2.ZERO
 			elif ev.index == _look_touch_id:
@@ -3747,6 +3747,6 @@ func _update_touch_joystick(pos: Vector2) -> void:
 	var delta := pos - _joy_origin
 	if delta.length() > JOY_RADIUS:
 		delta = delta.normalized() * JOY_RADIUS
-	touch_joy_knob.position = Vector2(60, 60) + delta
+	touch_joy_knob.position = Vector2(66, 66) + delta
 	if is_instance_valid(world_player):
 		world_player.mobile_move_vec = delta / JOY_RADIUS
