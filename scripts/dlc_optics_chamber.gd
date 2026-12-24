@@ -297,12 +297,15 @@ func _ready() -> void:
 		if not msg.is_empty():
 			ui.show_solved_banner(msg)
 	)
+	leaderboard.cloud_storage_loaded.connect(_on_bilitoy_cloud_loaded)
 	coop.status_changed.connect(func(active: bool, is_h: bool, txt: String) -> void:
 		ui.set_coop_status(active, is_h, txt, coop.get_local_lan_ip())
 	)
 	ui.set_coop_status(false, false, "单人模式（未联机）", coop.get_local_lan_ip())
 	ui.set_music_choices(audio.get_music_choices())
 	_load_records()
+	if leaderboard != null:
+		leaderboard.request_cloud_load()
 	_load_settings()
 	_apply_settings()
 	coop.set_local_skin(String(settings.get("coop_skin", "amber")))
@@ -3593,6 +3596,7 @@ func _unlock_chamber() -> void:
 			_update_challenge_hud()
 			if leaderboard != null:
 				leaderboard.submit_record(cur_cid, used, par, scode)
+				_submit_bilitoy_overall_board()
 		if not used_demo_this_run and used > 0 and used < par:
 			ui.show_solved_banner("★ 极简大师解法！仅用 %d 件（超越参考 %d 件）· 按 Esc 可复制分享码！" % [used, par])
 		else:
@@ -3990,10 +3994,109 @@ func _migrate_records_to_ids() -> void:
 		_save_records()
 
 
-func _save_records() -> void:
+func _save_records(sync_cloud: bool = true) -> void:
 	var f := FileAccess.open(RECORDS_PATH, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(records))
+	if sync_cloud and leaderboard != null and leaderboard.has_bilitoy_sdk():
+		leaderboard.request_cloud_save(_pack_bilitoy_cloud_items())
+
+
+func _pack_bilitoy_cloud_items() -> Dictionary:
+	var items: Dictionary = {}
+	var done_idxs: PackedStringArray = []
+	for i in range(CHAMBER_TITLES.size()):
+		if is_chamber_completed(i):
+			done_idxs.append(str(i))
+	items["optics_completed"] = ",".join(done_idxs)
+	var meta := {
+		"last": String(records.get("last_chamber_id", "")),
+		"hub": records.get("hub_unlocked", {}),
+		"v": 1,
+	}
+	items["optics_meta"] = JSON.stringify(meta)
+	for widx in [16, 17, 18, 31, 32, 33, 34]:
+		var rec := get_chamber_record(widx)
+		if rec.has("best_used") and int(rec.get("best_used", 0)) > 0:
+			var entry := {"u": int(rec["best_used"])}
+			var code_s := String(rec.get("code", ""))
+			if not code_s.is_empty() and code_s.length() <= 880:
+				entry["c"] = code_s
+			var js := JSON.stringify(entry)
+			if js.length() <= 1000:
+				items["ws_%d" % widx] = js
+	return items
+
+
+func _on_bilitoy_cloud_loaded(items: Dictionary) -> void:
+	if items.is_empty():
+		return
+	var changed := false
+	var comp: Dictionary = records.get("completed", {})
+	var comp_str := String(items.get("optics_completed", ""))
+	if not comp_str.is_empty():
+		for tok in comp_str.split(",", false):
+			if tok.is_valid_int():
+				var idx := int(tok)
+				if idx >= 0 and idx < Catalog.CHAMBER_IDS.size():
+					var cid := Catalog.get_chamber_id(idx)
+					if not bool(comp.get(cid, false)):
+						comp[cid] = true
+						changed = true
+	records["completed"] = comp
+	var meta_str := String(items.get("optics_meta", ""))
+	if not meta_str.is_empty():
+		var mp = JSON.parse_string(meta_str)
+		if mp is Dictionary:
+			if String(records.get("last_chamber_id", "")).is_empty() and not String(mp.get("last", "")).is_empty():
+				records["last_chamber_id"] = String(mp["last"])
+				changed = true
+			if mp.get("hub") is Dictionary:
+				var unl: Dictionary = records.get("hub_unlocked", {})
+				for hk in (mp["hub"] as Dictionary).keys():
+					if bool(mp["hub"][hk]) and not bool(unl.get(hk, false)):
+						unl[hk] = true
+						changed = true
+				records["hub_unlocked"] = unl
+	for widx in [16, 17, 18, 31, 32, 33, 34]:
+		var ws_raw := String(items.get("ws_%d" % widx, ""))
+		if ws_raw.is_empty():
+			continue
+		var wp = JSON.parse_string(ws_raw)
+		if wp is Dictionary and int(wp.get("u", 0)) > 0:
+			var cid := Catalog.get_chamber_id(widx)
+			var cloud_u := int(wp["u"])
+			var local_rec := get_chamber_record(widx)
+			var local_u := int(local_rec.get("best_used", 999)) if local_rec.has("best_used") else 999
+			if cloud_u < local_u:
+				records[cid] = {
+					"best_used": cloud_u,
+					"code": String(wp.get("c", "")),
+				}
+				changed = true
+	if changed:
+		_save_records(false)
+		_push_progress_to_ui()
+		if hub_mode:
+			_load_hub()
+		ui.show_solved_banner("☁️ 已从 BiliToy 云存档恢复您的通关进度与极简纪录！")
+
+
+func _submit_bilitoy_overall_board() -> void:
+	if leaderboard == null or not leaderboard.has_bilitoy_sdk():
+		return
+	var cleared_ws := 0
+	var total_used := 0
+	var masters := 0
+	for widx in [16, 17, 18, 31, 32, 33, 34]:
+		var rec := get_chamber_record(widx)
+		if rec.has("best_used") and int(rec.get("best_used", 0)) > 0:
+			var u := int(rec["best_used"])
+			cleared_ws += 1
+			total_used += u
+			if u < Catalog.get_solution_data(widx).size():
+				masters += 1
+	leaderboard.submit_overall_workshop_score(cleared_ws, total_used, masters)
 
 
 func _push_progress_to_ui() -> void:
@@ -4028,7 +4131,7 @@ func _load_settings() -> void:
 		settings["msaa"] = 1
 		settings["shadows"] = false
 		settings["shadow_quality"] = "off"
-		settings["reflections"] = true
+		settings["reflections"] = false
 		settings["glow"] = false
 		settings["ambient_dust"] = false
 		settings["render_scale_idx"] = 3
