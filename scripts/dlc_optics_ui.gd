@@ -220,8 +220,8 @@ const RESOLUTIONS := [
 	Vector2i(1920, 1080),
 	Vector2i(2560, 1440),
 ]
-const RENDER_SCALES := [0.50, 0.75, 0.85, 1.00]
-const RENDER_SCALE_LABELS := ["50% (极速)", "75% (流畅)", "85% (均衡)", "100% (原生)"]
+const RENDER_SCALES := [0.50, 0.75, 0.85, 1.00, 1.25, 1.50, 2.00]
+const RENDER_SCALE_LABELS := ["50% (极速)", "75% (流畅)", "85% (均衡)", "100% (原生)", "125% (超采)", "150% (超高清)", "200% (极致超采)"]
 
 var chamber_names: Array[String] = []
 var chamber_pars: Dictionary = {}
