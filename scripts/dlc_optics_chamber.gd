@@ -4023,11 +4023,11 @@ func _on_title_continue() -> void:
 func _load_settings() -> void:
 	if OS.has_feature("web") and not FileAccess.file_exists(SETTINGS_PATH):
 		settings["mirror_quality"] = "medium"
-		settings["msaa"] = 0
+		settings["msaa"] = 1
 		settings["shadows"] = false
 		settings["glow"] = false
 		settings["ambient_dust"] = false
-		settings["render_scale_idx"] = 1
+		settings["render_scale_idx"] = 3
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f != null:

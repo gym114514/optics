@@ -1740,7 +1740,12 @@ func _refresh_settings_labels() -> void:
 		dust_btn.text = "环境浮尘粒子：%s" % ("开启 ✓" if bool(current_settings.get("ambient_dust", true)) else "关闭")
 	if is_instance_valid(scale_btn):
 		var s_idx := clampi(int(current_settings.get("render_scale_idx", 3)), 0, RENDER_SCALE_LABELS.size() - 1)
-		scale_btn.text = "3D 渲染分辨率：%s（UI 保持原画质）" % RENDER_SCALE_LABELS[s_idx]
+		var vp_sz := Vector2i(get_viewport().get_visible_rect().size)
+		var win_sz := DisplayServer.window_get_size()
+		var dpr := DisplayServer.screen_get_scale()
+		var act_w := int(round(float(maxi(win_sz.x, vp_sz.x)) * float(RENDER_SCALES[s_idx])))
+		var act_h := int(round(float(maxi(win_sz.y, vp_sz.y)) * float(RENDER_SCALES[s_idx])))
+		scale_btn.text = "3D 渲染分辨率：%s · 约 %d×%d (DPR %.2f×)" % [RENDER_SCALE_LABELS[s_idx], act_w, act_h, dpr]
 	if is_instance_valid(floor_grid_btn):
 		floor_grid_btn.text = "地面精密网格贴图：%s" % ("开启 ✓" if bool(current_settings.get("floor_grid_tex", true)) else "关闭")
 	if is_instance_valid(wall_grid_btn):
