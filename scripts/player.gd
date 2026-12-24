@@ -58,7 +58,8 @@ func _ready() -> void:
 	camera.cull_mask = camera.cull_mask & (~10)
 	camera.position.z = -0.17
 	_build_local_body_mesh()
-	if not (OS.has_feature("web_android") or OS.has_feature("web_ios") or DisplayServer.is_touchscreen_available()):
+	var is_mob := OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("android") or OS.has_feature("ios")
+	if not is_mob:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

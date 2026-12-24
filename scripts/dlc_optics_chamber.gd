@@ -4347,9 +4347,12 @@ func _apply_settings() -> void:
 
 
 func _is_mobile_device() -> bool:
-	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile"):
+	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("mobile"):
 		return true
-	return DisplayServer.is_touchscreen_available()
+	# Never auto-enable mobile touch overlay on Windows/macOS/Linux desktop (even on touchscreen laptops!)
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		return true
+	return false
 
 
 func _apply_touch_mode_setting() -> void:
