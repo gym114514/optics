@@ -119,6 +119,8 @@ var touch_fps_pad := VBoxContainer.new()
 var touch_td_pad := HBoxContainer.new()
 var touch_topdown_btn: Button = null
 var touch_next_btn: Button = null
+var touch_fine_fps_btn: Button = null
+var touch_fine_td_btn: Button = null
 var _touch_active := false
 var _joy_touch_id := -1
 var _look_touch_id := -1
@@ -634,9 +636,7 @@ func _input(event: InputEvent) -> void:
 		settings_changed.emit(current_settings.duplicate())
 		return
 
-	if event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		# Always release stuck touch IDs even if a menu/button consumed the finger-up event
+	# Always release stuck touch IDs even if a menu/button consumed the finger-up event
 	if event is InputEventScreenTouch:
 		var tev := event as InputEventScreenTouch
 		if not tev.pressed:
@@ -648,7 +648,10 @@ func _input(event: InputEvent) -> void:
 					world_player.mobile_move_vec = Vector2.ZERO
 			elif tev.index == _look_touch_id:
 				_look_touch_id = -1
-	if title_open:
+
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if title_open:
 			if manual_panel.visible or settings_panel.visible or level_panel.visible or menu_panel.visible:
 				manual_panel.hide()
 				settings_panel.hide()
@@ -3600,6 +3603,17 @@ func set_touch_next_visible(show_next: bool) -> void:
 		touch_next_btn.visible = show_next
 
 
+func set_touch_fine_active(active: bool) -> void:
+	var lbl := "精调：开 ✓" if active else "精调：关"
+	var st_norm := _plate(Color("#e6b979e6") if active else Color("#102422dc"), GOLD if active else CYAN, 10, 14, 2, 4)
+	for b in [touch_fine_fps_btn, touch_fine_td_btn]:
+		if is_instance_valid(b):
+			b.text = lbl
+			b.add_theme_stylebox_override("normal", st_norm)
+			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+				b.add_theme_color_override(k, INK if active else PAPER)
+
+
 func _sync_touch_mode_layout() -> void:
 	if not is_instance_valid(touch_layer):
 		return
@@ -3708,21 +3722,25 @@ func _build_touch_controls() -> void:
 	var row3 := HBoxContainer.new()
 	row3.alignment = BoxContainer.ALIGNMENT_END
 	row3.add_theme_constant_override("separation", 10)
-	row3.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(116, 58)))
-	row3.add_child(_make_touch_btn("跳跃", "jump", false, Vector2(116, 58)))
+	touch_fine_fps_btn = _make_touch_btn("精调：关", "fine", false, Vector2(116, 58))
+	row3.add_child(touch_fine_fps_btn)
+	row3.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(102, 58)))
+	row3.add_child(_make_touch_btn("跳跃", "jump", false, Vector2(96, 58)))
 	touch_fps_pad.add_child(row3)
 
 	touch_td_pad.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	touch_td_pad.offset_bottom = -16
 	touch_td_pad.offset_top = -84
 	touch_td_pad.alignment = BoxContainer.ALIGNMENT_CENTER
-	touch_td_pad.add_theme_constant_override("separation", 12)
+	touch_td_pad.add_theme_constant_override("separation", 10)
 	touch_td_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_layer.add_child(touch_td_pad)
-	touch_td_pad.add_child(_make_touch_btn("↺ 左转", "reverse", false, Vector2(128, 64)))
-	touch_td_pad.add_child(_make_touch_btn("↻ 右转", "interact", true, Vector2(128, 64)))
-	touch_td_pad.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(128, 64)))
-	touch_td_pad.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(128, 64)))
+	touch_td_pad.add_child(_make_touch_btn("↺ 左转", "reverse", false, Vector2(118, 64)))
+	touch_td_pad.add_child(_make_touch_btn("↻ 右转", "interact", true, Vector2(118, 64)))
+	touch_fine_td_btn = _make_touch_btn("精调：关", "fine", false, Vector2(118, 64))
+	touch_td_pad.add_child(touch_fine_td_btn)
+	touch_td_pad.add_child(_make_touch_btn("切换 F", "cycle", false, Vector2(112, 64)))
+	touch_td_pad.add_child(_make_touch_btn("收起 X", "stow", false, Vector2(112, 64)))
 
 	touch_layer.hide()
 

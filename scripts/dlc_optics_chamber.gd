@@ -84,6 +84,8 @@ var room_half_w := 8.0
 var room_half_d := 6.0
 var top_drag_id := ""
 var top_hover_id := ""
+var top_selected_id := ""
+var mobile_fine_mode := false
 var top_hover_ring: MeshInstance3D = null
 var last_segments: Array = []
 var last_hit_receivers: Dictionary = {}
@@ -1006,6 +1008,7 @@ func _theme_for_chamber(index: int) -> String:
 
 
 func _build_element_info_labels() -> void:
+	top_selected_id = ""
 	if is_instance_valid(ui):
 		ui.set_touch_next_visible(false)
 	if bool(settings.get("lite_geometry", false)):
@@ -4401,6 +4404,11 @@ func _on_touch_action(act: String) -> void:
 	if act == "topdown":
 		_set_top_down_mode(not top_down_mode)
 		return
+	elif act == "fine":
+		mobile_fine_mode = not mobile_fine_mode
+		if is_instance_valid(ui):
+			ui.set_touch_fine_active(mobile_fine_mode)
+		return
 	elif act == "next":
 		if chamber_solved and not advancing and is_instance_valid(player):
 			ui.set_touch_next_visible(false)
@@ -4416,13 +4424,18 @@ func _on_touch_action(act: String) -> void:
 
 	var target_id := ""
 	if top_down_mode:
-		target_id = top_drag_id if not top_drag_id.is_empty() else top_hover_id
+		if not top_selected_id.is_empty() and controls.has(top_selected_id) and not bool(controls[top_selected_id].get("stowed", false)):
+			target_id = top_selected_id
+		elif not top_drag_id.is_empty() and controls.has(top_drag_id):
+			target_id = top_drag_id
+		elif not top_hover_id.is_empty() and controls.has(top_hover_id):
+			target_id = top_hover_id
 		if target_id.is_empty() and not controls.is_empty():
 			target_id = String(controls.keys()[0])
 	elif not carried_id.is_empty():
 		target_id = carried_id
 	elif is_instance_valid(player) and player.target != null:
-		target_id = player.target.station_id
+		target_id = String(player.target.station_id)
 
 	if act == "carry":
 		if not carried_id.is_empty():
@@ -4432,6 +4445,8 @@ func _on_touch_action(act: String) -> void:
 		return
 	if act == "stow":
 		if not target_id.is_empty():
+			if top_selected_id == target_id:
+				top_selected_id = ""
 			_stow_portable(target_id)
 		return
 	if act == "cycle":
@@ -4445,16 +4460,22 @@ func _on_touch_action(act: String) -> void:
 				_handle_hub_interact(sid)
 				return
 			if controls.has(sid) and bool(controls[sid].get("free", false)):
-				_adjust_control(sid, 1)
+				_rotate_free_control(sid, 0.5 if mobile_fine_mode else 5.0)
 				return
 			player.trigger_interact()
 			return
 		if not target_id.is_empty() and controls.has(target_id):
-			_adjust_control(target_id, 1)
+			if bool(controls[target_id].get("free", false)):
+				_rotate_free_control(target_id, 0.5 if mobile_fine_mode else 5.0)
+			else:
+				_adjust_control(target_id, 1)
 		return
 	if act == "reverse":
 		if not target_id.is_empty() and controls.has(target_id):
-			_adjust_control(target_id, -1)
+			if bool(controls[target_id].get("free", false)):
+				_rotate_free_control(target_id, -0.5 if mobile_fine_mode else -5.0)
+			else:
+				_adjust_control(target_id, -1)
 		return
 
 
@@ -4475,9 +4496,11 @@ func _set_top_down_mode(enabled: bool) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		ui.set_top_down_hint(true)
 	else:
+		top_selected_id = ""
 		player.camera.current = true
 		player.set_panel_open(false)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if not player.touch_controls_active:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		ui.set_top_down_hint(false)
 		ui.set_prompt("")
 		if is_instance_valid(top_hover_ring):
@@ -4519,6 +4542,7 @@ func _handle_top_down_input(event: InputEvent) -> void:
 						ui.set_prompt("⛔ 玻璃幕墙阻挡：该元件属于搭档翼区，无法隔墙操作！")
 						get_viewport().set_input_as_handled()
 						return
+					top_selected_id = cid
 					if sandbox_mode:
 						_select_sandbox_control(cid)
 					if bool(controls[cid].get("free", false)):
@@ -4679,7 +4703,7 @@ func _find_control_near(wpos: Vector3, max_dist: float) -> String:
 
 func _inspect_top_down_hover(wpos: Vector3) -> void:
 	top_hover_id = _find_control_near(wpos, 0.72)
-	var active_hl := top_drag_id if not top_drag_id.is_empty() else top_hover_id
+	var active_hl := top_drag_id if not top_drag_id.is_empty() else (top_hover_id if not top_hover_id.is_empty() else top_selected_id)
 	if is_instance_valid(top_hover_ring):
 		if not active_hl.is_empty() and controls.has(active_hl):
 			var hp: Vector3 = (controls[active_hl]["node"] as Node3D).global_position
