@@ -61,7 +61,7 @@ static func build_hub(c: Node3D) -> void:
 			c._box(c.chamber_root, Vector3(sx * (hw - 0.35), h * 0.5, sz * (hd - 0.35)), Vector3(0.7, h, 0.7), c.mat_enamel, true)
 			c._box(c.chamber_root, Vector3(sx * (hw - 0.35), 0.12, sz * (hd - 0.35)), Vector3(0.82, 0.24, 0.82), c.mat_brass, false)
 
-	# Overhead lighting
+	# Overhead lighting (9 visual lamp fixtures, 4 optimized OmniLight3D nodes for fast GL Compatibility shading)
 	var lamp_mat := StandardMaterial3D.new()
 	lamp_mat.albedo_color = Color(0.92, 0.98, 1.0)
 	lamp_mat.emission_enabled = true
@@ -69,14 +69,16 @@ static func build_hub(c: Node3D) -> void:
 	lamp_mat.emission_energy_multiplier = 1.4
 	for lz in [-5.8, 0.0, 5.8]:
 		for lx in [-6.5, 0.0, 6.5]:
+			c._box(c.ceiling_mesh, Vector3(lx, h - 0.05, lz), Vector3(1.8, 0.08, 0.32), c.mat_iron, false)
+			c._box(c.ceiling_mesh, Vector3(lx, h - 0.095, lz), Vector3(1.6, 0.02, 0.20), lamp_mat, false)
+	for lz in [-5.2, 5.2]:
+		for lx in [-6.0, 6.0]:
 			var l := OmniLight3D.new()
 			l.position = Vector3(lx, h - 0.55, lz)
 			l.light_color = Color(0.86, 0.94, 0.97)
-			l.light_energy = 1.05
-			l.omni_range = 12.5
+			l.light_energy = 1.38
+			l.omni_range = 14.0
 			c.chamber_root.add_child(l)
-			c._box(c.ceiling_mesh, Vector3(lx, h - 0.05, lz), Vector3(1.8, 0.08, 0.32), c.mat_iron, false)
-			c._box(c.ceiling_mesh, Vector3(lx, h - 0.095, lz), Vector3(1.6, 0.02, 0.20), lamp_mat, false)
 
 	# Chapter progression checks
 	var act1_done: bool = c.is_chamber_completed_by_id("geo_16_sanctum")
@@ -1230,7 +1232,8 @@ static func _build_vanity_mirror(c: Node3D, pos: Vector3) -> void:
 	vp.scaling_3d_scale = 1.0
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.use_debanding = true
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	vp.positional_shadow_atlas_size = 0
 	vp.own_world_3d = false
 	root.add_child(vp)
 

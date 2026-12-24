@@ -78,6 +78,8 @@ var ambient_dust_mmi: MultiMeshInstance3D = null
 var ambient_dust_data: Array[Dictionary] = []
 var ambient_dust_bounds := Vector3(14.0, 3.6, 10.0)
 var ambient_dust_time := 0.0
+var _crosshair_tick := 0
+var _dust_tick := 0
 var room_half_w := 8.0
 var room_half_d := 6.0
 var top_drag_id := ""
@@ -117,7 +119,7 @@ var settings: Dictionary = {
 	"glow": true,
 	"glow_intensity": 0.65,
 	"shadows": true,
-	"msaa": 2,
+	"msaa": 1,
 	"floor_grid_tex": true,
 	"wall_style": "arch",
 	"baffle_style": "panel",
@@ -343,14 +345,18 @@ func _physics_process(delta: float) -> void:
 		_process_top_down(delta)
 	else:
 		_process_portable_controls(delta)
-		_inspect_first_person_crosshair()
+		_crosshair_tick = (_crosshair_tick + 1) % 3
+		if _crosshair_tick == 0 or trace_dirty or not carried_id.is_empty():
+			_inspect_first_person_crosshair()
 	if trace_dirty or retrace_frames > 0:
 		_retrace()
 		trace_dirty = false
 		if retrace_frames > 0:
 			retrace_frames -= 1
-	if is_instance_valid(ambient_dust_mmi):
-		_update_ambient_dust(delta)
+	if is_instance_valid(ambient_dust_mmi) and not ui.menu_open and not ui.title_open:
+		_dust_tick = (_dust_tick + 1) % 2
+		if _dust_tick == 0:
+			_update_ambient_dust(delta * 2.0)
 	if hub_mode:
 		_update_hub_mirror()
 		# Check all 3 Hub Meta-Puzzle Gate Locks (hub_lock_1..3 -> Portals 1..3)!
@@ -383,33 +389,38 @@ func _physics_process(delta: float) -> void:
 func _apply_hub_mirror_quality() -> void:
 	if not is_instance_valid(hub_mirror_vp):
 		return
-	var mq := String(settings.get("mirror_quality", "high"))
+	hub_mirror_vp.positional_shadow_atlas_size = 0
+	var mq := String(settings.get("mirror_quality", "medium" if OS.has_feature("web") else "high"))
 	if mq == "off":
 		hub_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	elif mq == "medium":
-		hub_mirror_vp.size = Vector2i(768, 1008)
-		hub_mirror_vp.msaa_3d = Viewport.MSAA_2X
+		hub_mirror_vp.size = Vector2i(640, 840)
+		hub_mirror_vp.msaa_3d = Viewport.MSAA_DISABLED
 	else:
-		hub_mirror_vp.size = Vector2i(1536, 2016)
-		hub_mirror_vp.msaa_3d = Viewport.MSAA_4X
+		hub_mirror_vp.size = Vector2i(1024, 1344)
+		hub_mirror_vp.msaa_3d = Viewport.MSAA_2X
 
 
 func _update_hub_mirror() -> void:
 	if not is_instance_valid(hub_mirror_vp) or not is_instance_valid(hub_mirror_cam) or player == null or player.camera == null:
 		return
-	if String(settings.get("mirror_quality", "high")) == "off":
+	if ui.menu_open or ui.title_open or top_down_mode or String(settings.get("mirror_quality", "medium" if OS.has_feature("web") else "high")) == "off":
 		if hub_mirror_vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 			hub_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	var p_cam: Vector3 = player.camera.global_position
 	var d: float = hub_mirror_center.z - p_cam.z
-	if d > 0.06 and p_cam.distance_to(hub_mirror_center) < 18.0 and not top_down_mode:
+	var to_mirror: Vector3 = (hub_mirror_center - p_cam)
+	var dist: float = to_mirror.length()
+	var cam_fwd: Vector3 = (-player.camera.global_transform.basis.z).normalized()
+	var facing_mirror: bool = dist < 0.8 or (dist < 10.5 and cam_fwd.dot(to_mirror / maxf(dist, 0.001)) > 0.12)
+	if d > 0.06 and facing_mirror:
 		if hub_mirror_vp.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
 			hub_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var eye := Vector3(p_cam.x, p_cam.y, 2.0 * hub_mirror_center.z - p_cam.z)
 		hub_mirror_cam.global_transform = Transform3D(Basis.IDENTITY, eye)
 		var off := Vector2(hub_mirror_center.x - eye.x, hub_mirror_center.y - eye.y)
-		hub_mirror_cam.set_frustum(hub_mirror_size.y, off, maxf(d, 0.05), 48.0)
+		hub_mirror_cam.set_frustum(hub_mirror_size.y, off, maxf(d, 0.05), 36.0)
 	else:
 		if hub_mirror_vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 			hub_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -4009,7 +4020,10 @@ func _on_title_continue() -> void:
 
 func _load_settings() -> void:
 	if OS.has_feature("web") and not FileAccess.file_exists(SETTINGS_PATH):
-		settings["hub_mirror_quality"] = "medium"
+		settings["mirror_quality"] = "medium"
+		settings["msaa"] = 0
+		settings["shadows"] = false
+		settings["glow"] = false
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f != null:
