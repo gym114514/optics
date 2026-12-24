@@ -350,6 +350,7 @@ func _ready() -> void:
 	current_chamber = start_idx
 	_load_hub()
 	ui.show_title_screen(has_resume)
+	_prewarm_core_shaders()
 
 
 func _physics_process(delta: float) -> void:
@@ -3279,6 +3280,7 @@ func _build_receiver_visuals(root: Node3D, mode: String, req_spec: Vector3, min_
 	light.light_color = IDLE_AMBER
 	light.light_energy = 0.4
 	light.omni_range = 3.2
+	light.visible = not (OS.has_feature("web") or bool(settings.get("lite_geometry", false)))
 	root.add_child(light)
 	return {"screen_mat": screen_mat, "ring_mat": ring_mat, "light": light}
 
@@ -4372,6 +4374,41 @@ func _apply_lite_geometry_all() -> void:
 		_apply_lite_geometry_to_tree(beam_root, lite)
 	if is_instance_valid(player) and is_instance_valid(player.local_body_root):
 		_apply_lite_geometry_to_tree(player.local_body_root, lite)
+	var show_recv_lights := not (OS.has_feature("web") or lite)
+	for rinfo in receivers.values():
+		if rinfo is Dictionary:
+			var rl = rinfo.get("light")
+			if is_instance_valid(rl):
+				rl.visible = show_recv_lights
+
+
+func _prewarm_core_shaders() -> void:
+	if DisplayServer.get_name().to_lower().contains("headless"):
+		return
+	var holder := Node3D.new()
+	holder.name = "ShaderPrewarm"
+	holder.position = Vector3(0.0, 1.2, 6.2)
+	add_child(holder)
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.02, 0.02)
+	var mats: Array = [
+		mat_wall, mat_floor, mat_ceiling, mat_baffle, mat_iron, mat_brass,
+		mat_enamel, mat_mirror_face, mat_splitter_glass, mat_prism_glass,
+		mat_glass_obs, mat_door,
+	]
+	for i in mats.size():
+		if mats[i] == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = qm
+		mi.material_override = mats[i]
+		mi.position = Vector3((float(i) - 6.0) * 0.025, 0.0, 0.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mi)
+	get_tree().create_timer(0.25).timeout.connect(func() -> void:
+		if is_instance_valid(holder):
+			holder.queue_free()
+	)
 
 
 func _apply_lite_geometry_to_tree(node: Node, lite: bool) -> void:
@@ -5318,16 +5355,26 @@ func _build_room_shell(width: float, depth: float, height: float, door_x: float,
 	lamp_diff_mat.emission_enabled = true
 	lamp_diff_mat.emission = Color(0.82, 0.94, 0.98)
 	lamp_diff_mat.emission_energy_multiplier = 1.35
+	var lite_lights := OS.has_feature("web") or bool(settings.get("lite_geometry", false))
 	for lz in [-hd * 0.48, hd * 0.48]:
 		for lx in [-hw * 0.45, hw * 0.45]:
-			var l := OmniLight3D.new()
-			l.position = Vector3(lx, height - 0.45, lz)
-			l.light_color = Color(0.84, 0.93, 0.95)
-			l.light_energy = 0.95
-			l.omni_range = 10.5
-			chamber_root.add_child(l)
+			if not lite_lights:
+				var l := OmniLight3D.new()
+				l.position = Vector3(lx, height - 0.45, lz)
+				l.light_color = Color(0.84, 0.93, 0.95)
+				l.light_energy = 0.95
+				l.omni_range = 10.5
+				chamber_root.add_child(l)
 			_box(ceiling_mesh, Vector3(lx, height - 0.04, lz), Vector3(1.42, 0.07, 0.28), mat_iron, false)
 			_box(ceiling_mesh, Vector3(lx, height - 0.082, lz), Vector3(1.26, 0.018, 0.18), lamp_diff_mat, false)
+	if lite_lights:
+		for lx in [-hw * 0.42, hw * 0.42]:
+			var l := OmniLight3D.new()
+			l.position = Vector3(lx, height - 0.45, 0.0)
+			l.light_color = Color(0.84, 0.93, 0.95)
+			l.light_energy = 1.32
+			l.omni_range = 12.5
+			chamber_root.add_child(l)
 
 	_build_ambient_dust(width, depth, height)
 
@@ -5725,6 +5772,7 @@ func _make_grid_texture(base_col: Color, line_col: Color, size := 256, line_w :=
 	for d in range(line_w + 3, line_w + 9):
 		img.set_pixel(d, line_w + 3, line_col)
 		img.set_pixel(line_w + 3, d, line_col)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 
@@ -5747,6 +5795,7 @@ func _make_panel_texture(base_col: Color, seam_col: Color, hi_col: Color, size :
 				img.set_pixel(x, y, hi_col.lerp(base_col, 0.5))
 			elif abs(bx - (half - 10)) <= 1 and abs(by - (half - 10)) <= 1:
 				img.set_pixel(x, y, hi_col.lerp(base_col, 0.5))
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 
@@ -5770,6 +5819,7 @@ func _make_hex_texture(base_col: Color, edge_col: Color, size := 192) -> ImageTe
 				img.set_pixel(x, y, edge_col)
 			else:
 				img.set_pixel(x, y, base_col)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 
