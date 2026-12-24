@@ -542,6 +542,7 @@ func _apply_note_visibility() -> void:
 
 func set_top_down_hint(active: bool) -> void:
 	top_down_active = active
+	_reset_touch_state()
 	_sync_touch_mode_layout()
 	if active:
 		aim_dot.hide()
@@ -635,7 +636,19 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if title_open:
+		# Always release stuck touch IDs even if a menu/button consumed the finger-up event
+	if event is InputEventScreenTouch:
+		var tev := event as InputEventScreenTouch
+		if not tev.pressed:
+			if tev.index == _joy_touch_id:
+				_joy_touch_id = -1
+				if is_instance_valid(touch_joy_knob):
+					touch_joy_knob.position = Vector2(66, 66)
+				if is_instance_valid(world_player):
+					world_player.mobile_move_vec = Vector2.ZERO
+			elif tev.index == _look_touch_id:
+				_look_touch_id = -1
+	if title_open:
 			if manual_panel.visible or settings_panel.visible or level_panel.visible or menu_panel.visible:
 				manual_panel.hide()
 				settings_panel.hide()
@@ -700,6 +713,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _open_menu() -> void:
+	_reset_touch_state()
 	return_to_title = false
 	menu_open = true
 	hud.hide()
@@ -741,6 +755,7 @@ func _open_level_select(from_title := false) -> void:
 
 
 func _close_menu() -> void:
+	_reset_touch_state()
 	menu_open = false
 	title_open = false
 	menu_panel.hide()
@@ -3563,14 +3578,20 @@ func _build_local_levels_panel() -> void:
 	local_levels_panel.hide()
 
 
+func _reset_touch_state() -> void:
+	_joy_touch_id = -1
+	_look_touch_id = -1
+	if is_instance_valid(touch_joy_knob):
+		touch_joy_knob.position = Vector2(66, 66)
+	if is_instance_valid(world_player):
+		world_player.mobile_move_vec = Vector2.ZERO
+
+
 func set_touch_controls_enabled(enabled: bool) -> void:
 	_touch_active = enabled
 	touch_layer.visible = enabled
 	if not enabled:
-		_joy_touch_id = -1
-		_look_touch_id = -1
-		if is_instance_valid(world_player):
-			world_player.mobile_move_vec = Vector2.ZERO
+		_reset_touch_state()
 	_sync_touch_mode_layout()
 
 
