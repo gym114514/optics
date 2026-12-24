@@ -114,7 +114,8 @@ var settings: Dictionary = {
 	"muted": false,
 	"music_track": "custom_seq",
 	"fullscreen": false,
-	"resolution_idx": 0,
+	"resolution_idx": 1,
+	"render_scale_idx": 3,
 	"quality": "high",
 	"glow": true,
 	"glow_intensity": 0.65,
@@ -124,6 +125,7 @@ var settings: Dictionary = {
 	"wall_style": "arch",
 	"baffle_style": "panel",
 	"fog": true,
+	"ambient_dust": true,
 	"tonemap": 2,
 }
 var tex_wall_styles: Dictionary = {}
@@ -4024,6 +4026,8 @@ func _load_settings() -> void:
 		settings["msaa"] = 0
 		settings["shadows"] = false
 		settings["glow"] = false
+		settings["ambient_dust"] = false
+		settings["render_scale_idx"] = 1
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var f := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if f != null:
@@ -4150,13 +4154,16 @@ func _apply_settings() -> void:
 		else:
 			env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	if vp != null:
-		var m_idx := clampi(int(settings.get("msaa", 2)), 0, 2)
+		var m_idx := clampi(int(settings.get("msaa", 1)), 0, 2)
 		if m_idx == 0:
 			vp.msaa_3d = Viewport.MSAA_DISABLED
 		elif m_idx == 1:
 			vp.msaa_3d = Viewport.MSAA_2X
 		else:
 			vp.msaa_3d = Viewport.MSAA_4X
+		var s_idx := clampi(int(settings.get("render_scale_idx", 3)), 0, OpticsUI.RENDER_SCALES.size() - 1)
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = float(OpticsUI.RENDER_SCALES[s_idx])
 	var use_floor_grid := bool(settings.get("floor_grid_tex", true))
 	var w_style := String(settings.get("wall_style", "arch"))
 	var b_style := String(settings.get("baffle_style", "panel"))
@@ -4185,7 +4192,7 @@ func _apply_settings() -> void:
 		mat_baffle.albedo_texture = btex
 		mat_baffle.albedo_color = Color.WHITE if btex != null else Color(0.11, 0.14, 0.15)
 	if is_instance_valid(ambient_dust_mmi):
-		ambient_dust_mmi.visible = String(settings.get("quality", "high")) != "low"
+		ambient_dust_mmi.visible = bool(settings.get("ambient_dust", true))
 
 
 # =============================================================================
@@ -5101,7 +5108,7 @@ func _build_ambient_dust(width: float, depth: float, height: float) -> void:
 func _update_ambient_dust(delta: float) -> void:
 	if not is_instance_valid(ambient_dust_mmi) or ambient_dust_mmi.multimesh == null:
 		return
-	if String(settings.get("quality", "high")) == "low":
+	if not bool(settings.get("ambient_dust", true)):
 		if ambient_dust_mmi.visible:
 			ambient_dust_mmi.hide()
 		return

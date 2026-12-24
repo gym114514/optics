@@ -206,17 +206,22 @@ var floor_grid_btn: Button
 var wall_grid_btn: Button
 var baffle_style_btn: Button
 var fog_btn: Button
+var dust_btn: Button
 var tonemap_btn: Button
+var scale_btn: Button
 var music_cur_lbl := Label.new()
 var music_list_box := VBoxContainer.new()
 var music_choices: Array[Dictionary] = []
 
 const RESOLUTIONS := [
+	Vector2i(960, 540),
 	Vector2i(1280, 720),
 	Vector2i(1600, 900),
 	Vector2i(1920, 1080),
 	Vector2i(2560, 1440),
 ]
+const RENDER_SCALES := [0.50, 0.75, 0.85, 1.00]
+const RENDER_SCALE_LABELS := ["50% (极速)", "75% (流畅)", "85% (均衡)", "100% (原生)"]
 
 var chamber_names: Array[String] = []
 var chamber_pars: Dictionary = {}
@@ -247,15 +252,17 @@ var current_settings: Dictionary = {
 	"ambient_vol": 0.45,
 	"muted": false,
 	"fullscreen": false,
-	"resolution_idx": 0,
+	"resolution_idx": 1,
+	"render_scale_idx": 3,
 	"quality": "high",
 	"glow": true,
 	"glow_intensity": 0.65,
 	"shadows": true,
-	"msaa": 2, # 0=OFF, 1=2x, 2=4x
+	"msaa": 1, # 0=OFF, 1=2x, 2=4x
 	"floor_grid_tex": true,
 	"wall_style": "panel",
 	"fog": true,
+	"ambient_dust": true,
 	"tonemap": 2, # 0=Linear, 1=Filmic, 2=ACES
 }
 var world_player: CharacterBody3D = null
@@ -1449,6 +1456,15 @@ func _build_settings_panel() -> void:
 	, false)
 	col.add_child(fog_btn)
 
+	dust_btn = _btn("环境浮尘粒子：开启 ✓", func() -> void:
+		current_settings["ambient_dust"] = not bool(current_settings.get("ambient_dust", true))
+		current_settings["quality"] = "custom"
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(dust_btn)
+
 	tonemap_btn = _btn("色调映射 (Tonemap)：ACES 电影级", func() -> void:
 		current_settings["tonemap"] = (int(current_settings.get("tonemap", 2)) + 1) % 3
 		current_settings["quality"] = "custom"
@@ -1466,9 +1482,17 @@ func _build_settings_panel() -> void:
 	, false)
 	col.add_child(fs_btn)
 
+	scale_btn = _btn("3D 渲染分辨率：100% (原生)", func() -> void:
+		current_settings["render_scale_idx"] = (int(current_settings.get("render_scale_idx", 3)) + 1) % RENDER_SCALES.size()
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(scale_btn)
+
 	if not OS.has_feature("web"):
 		res_btn = _btn("窗口分辨率：1280 × 720", func() -> void:
-			current_settings["resolution_idx"] = (int(current_settings.get("resolution_idx", 0)) + 1) % RESOLUTIONS.size()
+			current_settings["resolution_idx"] = (int(current_settings.get("resolution_idx", 1)) + 1) % RESOLUTIONS.size()
 			_refresh_settings_labels()
 			settings_changed.emit(current_settings.duplicate())
 			ui_clicked.emit()
@@ -1574,6 +1598,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["wall_style"] = "solid"
 		current_settings["baffle_style"] = "solid"
 		current_settings["fog"] = false
+		current_settings["ambient_dust"] = false
 		current_settings["tonemap"] = 0
 	elif preset == "medium":
 		current_settings["glow"] = true
@@ -1584,6 +1609,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["wall_style"] = "arch"
 		current_settings["baffle_style"] = "panel"
 		current_settings["fog"] = true
+		current_settings["ambient_dust"] = true
 		current_settings["tonemap"] = 1
 	else:
 		current_settings["glow"] = true
@@ -1594,6 +1620,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["wall_style"] = "arch"
 		current_settings["baffle_style"] = "panel"
 		current_settings["fog"] = true
+		current_settings["ambient_dust"] = true
 		current_settings["tonemap"] = 2
 
 
@@ -1707,8 +1734,13 @@ func _refresh_settings_labels() -> void:
 		msaa_btn.text = "抗锯齿 (MSAA)：%s" % m_names[m_idx]
 	if is_instance_valid(mirror_qual_btn):
 		var mq := String(current_settings.get("mirror_quality", "high"))
-		var mq_map := {"high": "高 (1536×2016 · 推荐)", "medium": "中 (768×1008 · 均衡)", "off": "关闭 (省电/核显)"}
-		mirror_qual_btn.text = "大厅镜面画质：%s" % String(mq_map.get(mq, "高 (1536×2016 · 推荐)"))
+		var mq_map := {"high": "高 (1024×1344 · 推荐)", "medium": "中 (640×840 · 流畅)", "off": "关闭 (省电/核显)"}
+		mirror_qual_btn.text = "大厅镜面画质：%s" % String(mq_map.get(mq, "高 (1024×1344 · 推荐)"))
+	if is_instance_valid(dust_btn):
+		dust_btn.text = "环境浮尘粒子：%s" % ("开启 ✓" if bool(current_settings.get("ambient_dust", true)) else "关闭")
+	if is_instance_valid(scale_btn):
+		var s_idx := clampi(int(current_settings.get("render_scale_idx", 3)), 0, RENDER_SCALE_LABELS.size() - 1)
+		scale_btn.text = "3D 渲染分辨率：%s（UI 保持原画质）" % RENDER_SCALE_LABELS[s_idx]
 	if is_instance_valid(floor_grid_btn):
 		floor_grid_btn.text = "地面精密网格贴图：%s" % ("开启 ✓" if bool(current_settings.get("floor_grid_tex", true)) else "关闭")
 	if is_instance_valid(wall_grid_btn):
