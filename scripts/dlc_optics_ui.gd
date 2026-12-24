@@ -169,6 +169,7 @@ var fps_hide_player_btn: Button
 var keybind_btns: Dictionary = {}
 var rebinding_action := ""
 var shadows_btn: Button
+var ceiling_lights_btn: Button
 var refl_btn: Button
 var lite_geo_btn: Button
 var touch_mode_btn: Button
@@ -278,6 +279,7 @@ var current_settings: Dictionary = {
 	"glow_intensity": 0.65,
 	"shadows": true,
 	"shadow_quality": "medium",
+	"ceiling_lights": true,
 	"reflections": true,
 	"lite_geometry": false,
 	"touch_mode": "auto",
@@ -1439,6 +1441,15 @@ func _build_settings_panel() -> void:
 	, false)
 	col.add_child(shadows_btn)
 
+	ceiling_lights_btn = _btn("顶部实时点光源 (OmniLights)：开启 ✓", func() -> void:
+		current_settings["ceiling_lights"] = not bool(current_settings.get("ceiling_lights", true))
+		current_settings["quality"] = "custom"
+		_refresh_settings_labels()
+		settings_changed.emit(current_settings.duplicate())
+		ui_clicked.emit()
+	, false)
+	col.add_child(ceiling_lights_btn)
+
 	refl_btn = _btn("表面反光与金属高光 (Reflections)：开启 ✓", func() -> void:
 		current_settings["reflections"] = not bool(current_settings.get("reflections", true))
 		current_settings["quality"] = "custom"
@@ -1669,6 +1680,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["glow_intensity"] = 0.40
 		current_settings["shadows"] = false
 		current_settings["shadow_quality"] = "off"
+		current_settings["ceiling_lights"] = false
 		current_settings["reflections"] = false
 		current_settings["lite_geometry"] = true
 		current_settings["msaa"] = 0
@@ -1683,6 +1695,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["glow_intensity"] = 0.45
 		current_settings["shadows"] = true
 		current_settings["shadow_quality"] = "low"
+		current_settings["ceiling_lights"] = true
 		current_settings["reflections"] = true
 		current_settings["lite_geometry"] = true
 		current_settings["msaa"] = 1
@@ -1697,6 +1710,7 @@ func _apply_quality_preset_to_dict(preset: String) -> void:
 		current_settings["glow_intensity"] = 0.65
 		current_settings["shadows"] = true
 		current_settings["shadow_quality"] = "high"
+		current_settings["ceiling_lights"] = true
 		current_settings["reflections"] = true
 		current_settings["lite_geometry"] = false
 		current_settings["msaa"] = 2
@@ -1809,6 +1823,8 @@ func _refresh_settings_labels() -> void:
 			"high": "高 (4096 · 四级)",
 		}
 		shadows_btn.text = "实时阴影质量 (Shadows)：%s" % String(sq_map.get(sq, "中 (2048 · 双级)"))
+	if is_instance_valid(ceiling_lights_btn):
+		ceiling_lights_btn.text = "顶部实时点光源 (OmniLights)：%s" % ("开启 ✓" if bool(current_settings.get("ceiling_lights", true)) else "关闭 (极速省显卡)")
 	if is_instance_valid(refl_btn):
 		refl_btn.text = "表面反光与金属高光 (Reflections)：%s" % ("开启 ✓" if bool(current_settings.get("reflections", true)) else "关闭 (省性能)")
 	if is_instance_valid(lite_geo_btn):

@@ -123,6 +123,7 @@ var settings: Dictionary = {
 	"glow_intensity": 0.65,
 	"shadows": true,
 	"shadow_quality": "medium",
+	"ceiling_lights": true,
 	"reflections": true,
 	"lite_geometry": false,
 	"touch_mode": "auto",
@@ -1014,6 +1015,7 @@ func _build_element_info_labels() -> void:
 		ui.set_touch_next_visible(false)
 	if bool(settings.get("lite_geometry", false)):
 		_apply_lite_geometry_all()
+	_apply_ceiling_lights_all()
 	info_labels.clear()
 	for cid in controls.keys():
 		var ctrl: Dictionary = controls[cid]
@@ -4149,6 +4151,7 @@ func _load_settings() -> void:
 		settings["msaa"] = 0 if is_mob else 1
 		settings["shadows"] = false
 		settings["shadow_quality"] = "off"
+		settings["ceiling_lights"] = false
 		settings["reflections"] = false
 		settings["glow"] = false
 		settings["ambient_dust"] = false
@@ -4168,6 +4171,8 @@ func _load_settings() -> void:
 					settings["baffle_style"] = String(pdict.get("wall_style", "panel"))
 					settings["wall_style"] = "arch"
 					_save_settings()
+				if OS.has_feature("web") and not pdict.has("ceiling_lights"):
+					settings["ceiling_lights"] = false
 	ui.set_settings_data(settings)
 
 
@@ -4346,6 +4351,26 @@ func _apply_settings() -> void:
 		ambient_dust_mmi.visible = bool(settings.get("ambient_dust", true))
 	_apply_touch_mode_setting()
 	_apply_lite_geometry_all()
+	_apply_ceiling_lights_all()
+
+
+func _apply_ceiling_lights_all() -> void:
+	var use_omni := bool(settings.get("ceiling_lights", not OS.has_feature("web")))
+	if is_instance_valid(chamber_root):
+		_set_omni_lights_in_tree(chamber_root, use_omni)
+	var we := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null and we.environment != null:
+		we.environment.ambient_light_energy = 0.68 if use_omni else 0.98
+	var fill_l := get_node_or_null("GlobalFillLight") as DirectionalLight3D
+	if fill_l != null:
+		fill_l.light_energy = 0.55 if use_omni else 0.74
+
+
+func _set_omni_lights_in_tree(node: Node, enabled: bool) -> void:
+	if node is OmniLight3D:
+		(node as OmniLight3D).visible = enabled
+	for ch in node.get_children():
+		_set_omni_lights_in_tree(ch, enabled)
 
 
 func _is_mobile_device() -> bool:
