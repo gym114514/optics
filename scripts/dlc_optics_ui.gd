@@ -118,11 +118,13 @@ var touch_joy_knob := Panel.new()
 var touch_fps_pad := VBoxContainer.new()
 var touch_td_pad := HBoxContainer.new()
 var touch_topdown_btn: Button = null
+var touch_next_btn: Button = null
 var _touch_active := false
 var _joy_touch_id := -1
 var _look_touch_id := -1
 var _joy_origin := Vector2.ZERO
-const JOY_RADIUS := 56.0
+var _look_last_pos := Vector2.ZERO
+const JOY_RADIUS := 72.0
 var local_levels_list_box := VBoxContainer.new()
 var local_lvl_dir_lbl := Label.new()
 var local_lvl_status_lbl := Label.new()
@@ -3572,6 +3574,11 @@ func set_touch_controls_enabled(enabled: bool) -> void:
 	_sync_touch_mode_layout()
 
 
+func set_touch_next_visible(show_next: bool) -> void:
+	if is_instance_valid(touch_next_btn):
+		touch_next_btn.visible = show_next
+
+
 func _sync_touch_mode_layout() -> void:
 	if not is_instance_valid(touch_layer):
 		return
@@ -3607,38 +3614,51 @@ func _build_touch_controls() -> void:
 	touch_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	touch_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	touch_joy_base.custom_minimum_size = Vector2(144, 144)
-	touch_joy_base.size = Vector2(144, 144)
+	touch_joy_base.custom_minimum_size = Vector2(196, 196)
+	touch_joy_base.size = Vector2(196, 196)
 	touch_joy_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	touch_joy_base.offset_left = 28
-	touch_joy_base.offset_bottom = -28
-	touch_joy_base.offset_top = -172
-	touch_joy_base.offset_right = 172
+	touch_joy_base.offset_left = 26
+	touch_joy_base.offset_bottom = -22
+	touch_joy_base.offset_top = -218
+	touch_joy_base.offset_right = 222
 	touch_joy_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	touch_joy_base.add_theme_stylebox_override("panel", _plate(Color(0.06, 0.14, 0.14, 0.42), Color(0.40, 0.90, 1.0, 0.65), 0, 72, 2, 0))
+	touch_joy_base.add_theme_stylebox_override("panel", _plate(Color(0.06, 0.14, 0.14, 0.44), Color(0.40, 0.90, 1.0, 0.72), 0, 98, 2, 0))
 	touch_layer.add_child(touch_joy_base)
 
-	touch_joy_knob.size = Vector2(56, 56)
-	touch_joy_knob.position = Vector2(44, 44)
+	touch_joy_knob.size = Vector2(76, 76)
+	touch_joy_knob.position = Vector2(60, 60)
 	touch_joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	touch_joy_knob.add_theme_stylebox_override("panel", _plate(Color(0.90, 0.72, 0.47, 0.82), PAPER, 0, 28, 2, 4))
+	touch_joy_knob.add_theme_stylebox_override("panel", _plate(Color(0.90, 0.72, 0.47, 0.86), PAPER, 0, 38, 2, 4))
 	touch_joy_base.add_child(touch_joy_knob)
 
+	# Top-Center mobile quick bar (well clear of Bilibili App top-right capsule buttons!)
 	var top_bar := HBoxContainer.new()
-	top_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_bar.offset_right = -18
-	top_bar.offset_top = 18
-	top_bar.offset_left = -310
-	top_bar.offset_bottom = 68
-	top_bar.alignment = BoxContainer.ALIGNMENT_END
+	top_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	top_bar.offset_left = -165
+	top_bar.offset_right = 165
+	top_bar.offset_top = 12
+	top_bar.offset_bottom = 60
+	top_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	top_bar.add_theme_constant_override("separation", 8)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_layer.add_child(top_bar)
 
-	touch_topdown_btn = _make_touch_btn("俯视蓝图", "topdown", true, Vector2(96, 44))
+	touch_topdown_btn = _make_touch_btn("俯视蓝图", "topdown", true, Vector2(102, 46))
 	top_bar.add_child(touch_topdown_btn)
-	top_bar.add_child(_make_touch_btn("重置", "reset", false, Vector2(68, 44)))
-	top_bar.add_child(_make_touch_btn("菜单", "menu", false, Vector2(68, 44)))
+	top_bar.add_child(_make_touch_btn("重置", "reset", false, Vector2(74, 46)))
+	top_bar.add_child(_make_touch_btn("菜单", "menu", false, Vector2(74, 46)))
+
+	# Quick Next-Chamber button (auto-shown once chamber is solved — no need to switch to FPS & walk through door!)
+	touch_next_btn = _make_touch_btn("▶ 进入下一关", "next", true, Vector2(168, 52))
+	touch_next_btn.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	touch_next_btn.offset_left = -84
+	touch_next_btn.offset_right = 84
+	touch_next_btn.offset_top = 68
+	touch_next_btn.offset_bottom = 120
+	touch_next_btn.add_theme_font_size_override("font_size", 16)
+	touch_next_btn.add_theme_stylebox_override("normal", _plate(Color("#45e082f0"), Color("#d6ffe6"), 10, 14, 2, 6))
+	touch_next_btn.hide()
+	touch_layer.add_child(touch_next_btn)
 
 	touch_fps_pad.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	touch_fps_pad.offset_right = -22
@@ -3693,18 +3713,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var ev := event as InputEventScreenTouch
 		if ev.pressed:
-			if ev.position.x < vp_w * 0.45 and _joy_touch_id == -1:
+			if ev.position.x < vp_w * 0.44 and _joy_touch_id == -1:
 				_joy_touch_id = ev.index
 				_joy_origin = touch_joy_base.get_global_rect().get_center()
 				_update_touch_joystick(ev.position)
 				get_viewport().set_input_as_handled()
-			elif ev.position.x >= vp_w * 0.45 and _look_touch_id == -1:
+			elif ev.position.x >= vp_w * 0.44 and _look_touch_id == -1:
 				_look_touch_id = ev.index
+				_look_last_pos = ev.position
 				get_viewport().set_input_as_handled()
 		else:
 			if ev.index == _joy_touch_id:
 				_joy_touch_id = -1
-				touch_joy_knob.position = Vector2(44, 44)
+				touch_joy_knob.position = Vector2(60, 60)
 				if is_instance_valid(world_player):
 					world_player.mobile_move_vec = Vector2.ZERO
 			elif ev.index == _look_touch_id:
@@ -3715,8 +3736,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_touch_joystick(ev.position)
 			get_viewport().set_input_as_handled()
 		elif ev.index == _look_touch_id:
-			if is_instance_valid(world_player):
-				world_player.apply_look_delta(ev.relative)
+			var rel := ev.position - _look_last_pos
+			_look_last_pos = ev.position
+			if rel.length() <= 130.0 and is_instance_valid(world_player):
+				world_player.apply_look_delta(rel)
 			get_viewport().set_input_as_handled()
 
 
@@ -3724,6 +3747,6 @@ func _update_touch_joystick(pos: Vector2) -> void:
 	var delta := pos - _joy_origin
 	if delta.length() > JOY_RADIUS:
 		delta = delta.normalized() * JOY_RADIUS
-	touch_joy_knob.position = Vector2(44, 44) + delta
+	touch_joy_knob.position = Vector2(60, 60) + delta
 	if is_instance_valid(world_player):
 		world_player.mobile_move_vec = delta / JOY_RADIUS

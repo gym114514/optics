@@ -1006,6 +1006,8 @@ func _theme_for_chamber(index: int) -> String:
 
 
 func _build_element_info_labels() -> void:
+	if is_instance_valid(ui):
+		ui.set_touch_next_visible(false)
 	if bool(settings.get("lite_geometry", false)):
 		_apply_lite_geometry_all()
 	info_labels.clear()
@@ -3514,6 +3516,8 @@ func _retrace() -> void:
 
 func _unlock_chamber() -> void:
 	chamber_solved = true
+	if is_instance_valid(ui):
+		ui.set_touch_next_visible(true)
 	if audio != null:
 		audio.play("solved", 0.0)
 	if sandbox_mode or custom_playtest_mode:
@@ -3585,6 +3589,8 @@ func _unlock_chamber() -> void:
 	if is_instance_valid(exit_door):
 		var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tw.tween_property(exit_door, "position", exit_door_open_pos, 1.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if is_instance_valid(ui):
+		ui.set_touch_next_visible(true)
 
 	var total_port := _count_portable_stands()
 	if total_port > 0:
@@ -4394,6 +4400,11 @@ func _on_touch_action(act: String) -> void:
 		return
 	if act == "topdown":
 		_set_top_down_mode(not top_down_mode)
+		return
+	elif act == "next":
+		if chamber_solved and not advancing and is_instance_valid(player):
+			ui.set_touch_next_visible(false)
+			_on_exit_airlock_entered(player)
 		return
 	elif act == "reset":
 		_reset_chamber()

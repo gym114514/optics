@@ -208,6 +208,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
+		if touch_controls_active:
+			return
 		var sens := LOOK_SENSITIVITY * sensitivity_mult
 		yaw_goal -= event.relative.x * sens
 		pitch_goal = clampf(pitch_goal - event.relative.y * sens, -1.45, 1.45)
